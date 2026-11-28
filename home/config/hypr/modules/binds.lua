@@ -26,7 +26,7 @@ local color_picker = "hyprpicker | wl-copy"
 
 -- screenshots
 local screenshot =
-    'f="$HOME/Pictures/screenshot-$(date +%Y-%m-%d_%H-%M-%S).png"; grim -g "$(slurp)" "$f" && wl-copy < "$f"'
+	'f="$HOME/Pictures/screenshot-$(date +%Y-%m-%d_%H-%M-%S).png"; grim -g "$(slurp)" "$f" && wl-copy < "$f"'
 local screenshot_and_edit = 'grim -g "$(slurp)" - | satty --filename -'
 
 -- Change keyboard layout
@@ -42,35 +42,47 @@ local toggle_cycling_wallpaper = "wpaperctl toggle-pause"
 -- toggle blur
 local blur_enabled = true
 local toggle_blur = function()
-    blur_enabled = not blur_enabled
+	blur_enabled = not blur_enabled
 
-    hl.config({
-        decoration = {
-            blur = {
-                enabled = blur_enabled,
-            },
-        },
-    })
+	hl.config({
+		decoration = {
+			blur = {
+				enabled = blur_enabled,
+			},
+		},
+	})
 end
 
 -- toggle borders
 local borders_enabled = true
 local borders_defaults = { gaps_in = 3, gaps_out = 5, border_size = 3, rounding = 8 }
 local toggle_borders = function()
-    borders_enabled = not borders_enabled
+	borders_enabled = not borders_enabled
 
-    hl.config({
-        general = {
-            gaps_in = borders_enabled and borders_defaults.gaps_in or 0,
-            gaps_out = borders_enabled and borders_defaults.gaps_out or 0,
+	hl.config({
+		general = {
+			gaps_in = borders_enabled and borders_defaults.gaps_in or 0,
+			gaps_out = borders_enabled and borders_defaults.gaps_out or 0,
 
-            border_size = borders_enabled and borders_defaults.border_size or 0,
-        },
+			border_size = borders_enabled and borders_defaults.border_size or 0,
+		},
 
-        decoration = {
-            rounding = borders_enabled and borders_defaults.rounding or 0,
-        },
-    })
+		decoration = {
+			rounding = borders_enabled and borders_defaults.rounding or 0,
+		},
+	})
+end
+
+-- toggle animations
+local animations_enabled = true
+local toggle_animations = function()
+	animations_enabled = not animations_enabled
+
+	hl.config({
+		animations = {
+			enabled = animations_enabled,
+		},
+	})
 end
 
 -- power options
@@ -92,17 +104,17 @@ local secondMod = "SUPER + SHIFT"
 
 -- Disable eDP-1 monitor when laptop's lid is closed
 hl.bind("switch:on:Lid Switch", function()
-    hl.monitor({
-        output = "eDP-1",
-        disabled = true,
-    })
+	hl.monitor({
+		output = "eDP-1",
+		disabled = true,
+	})
 end, { locked = true })
 
 hl.bind("switch:off:Lid Switch", function()
-    hl.monitor({
-        output = "eDP-1",
-        disabled = false,
-    })
+	hl.monitor({
+		output = "eDP-1",
+		disabled = false,
+	})
 end, { locked = true })
 
 -- apps
@@ -157,9 +169,9 @@ hl.bind(mainMod .. " + Y", hl.dsp.layout("togglesplit"))
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
 for i = 1, 10 do
-    local key = i % 10 -- 10 maps to key 0
-    hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
-    hl.bind(secondMod .. " + " .. key, hl.dsp.window.move({ workspace = i }))
+	local key = i % 10 -- 10 maps to key 0
+	hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
+	hl.bind(secondMod .. " + " .. key, hl.dsp.window.move({ workspace = i }))
 end
 
 -- Scroll through existing workspaces with mainMod + scroll
@@ -172,24 +184,24 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Laptop multimedia keys for volume and LCD brightness
 hl.bind(
-    "XF86AudioRaiseVolume",
-    hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"),
-    { locked = true, repeating = true }
+	"XF86AudioRaiseVolume",
+	hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"),
+	{ locked = true, repeating = true }
 )
 hl.bind(
-    "XF86AudioLowerVolume",
-    hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
-    { locked = true, repeating = true }
+	"XF86AudioLowerVolume",
+	hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
+	{ locked = true, repeating = true }
 )
 hl.bind(
-    "XF86AudioMute",
-    hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
-    { locked = true, repeating = true }
+	"XF86AudioMute",
+	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
+	{ locked = true, repeating = true }
 )
 hl.bind(
-    "XF86AudioMicMute",
-    hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
-    { locked = true, repeating = true }
+	"XF86AudioMicMute",
+	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
+	{ locked = true, repeating = true }
 )
 hl.bind(mainMod .. " + F3", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"), { locked = true, repeating = true })
 hl.bind(mainMod .. " + F2", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"), { locked = true, repeating = true })
@@ -209,38 +221,39 @@ hl.bind(mainMod .. " + F12", hl.dsp.exec_cmd(airplane_mode))
 hl.bind(mainMod .. " + R", hl.dsp.submap("resize"))
 
 hl.define_submap("resize", function()
-    hl.bind("H", hl.dsp.window.resize({ x = -10, y = 0, relative = true }), { repeating = true })
-    hl.bind("J", hl.dsp.window.resize({ x = 0, y = 10, relative = true }), { repeating = true })
-    hl.bind("K", hl.dsp.window.resize({ x = 0, y = -10, relative = true }), { repeating = true })
-    hl.bind("L", hl.dsp.window.resize({ x = 10, y = 0, relative = true }), { repeating = true })
+	hl.bind("H", hl.dsp.window.resize({ x = -10, y = 0, relative = true }), { repeating = true })
+	hl.bind("J", hl.dsp.window.resize({ x = 0, y = 10, relative = true }), { repeating = true })
+	hl.bind("K", hl.dsp.window.resize({ x = 0, y = -10, relative = true }), { repeating = true })
+	hl.bind("L", hl.dsp.window.resize({ x = 10, y = 0, relative = true }), { repeating = true })
 
-    hl.bind("ESCAPE", hl.dsp.submap("reset"))
+	hl.bind("ESCAPE", hl.dsp.submap("reset"))
 end)
 
 -- Wallpaper mode (mainMod + W to enter, Escape to exit)
 hl.bind(mainMod .. " + W", hl.dsp.submap("wallpaper"))
 
 hl.define_submap("wallpaper", function()
-    hl.bind("L", hl.dsp.exec_cmd(next_wallpaper))
-    hl.bind("H", hl.dsp.exec_cmd(previous_wallpaper))
-    hl.bind("SPACE", hl.dsp.exec_cmd(toggle_cycling_wallpaper))
-    hl.bind("B", toggle_blur)
-    hl.bind("SHIFT + B", toggle_borders)
+	hl.bind("L", hl.dsp.exec_cmd(next_wallpaper))
+	hl.bind("H", hl.dsp.exec_cmd(previous_wallpaper))
+	hl.bind("SPACE", hl.dsp.exec_cmd(toggle_cycling_wallpaper))
+	hl.bind("B", toggle_blur)
+	hl.bind("SHIFT + B", toggle_borders)
+	hl.bind("A", toggle_animations)
 
-    hl.bind("ESCAPE", hl.dsp.submap("reset"))
+	hl.bind("ESCAPE", hl.dsp.submap("reset"))
 end)
 
 -- System mode (secondMod + escape to enter, Escape to exit)
 hl.bind(mainMod .. " + ESCAPE", hl.dsp.submap("system"))
 
 hl.define_submap("system", function()
-    hl.bind("S", hl.dsp.exec_cmd(shutdown))
-    hl.bind("R", hl.dsp.exec_cmd(reboot))
-    hl.bind("SHIFT + S", hl.dsp.exec_cmd(sleep))
-    hl.bind("H", hl.dsp.exec_cmd(hibernate))
-    hl.bind("L", hl.dsp.exec_cmd(lock))
-    hl.bind("SHIFT + L", hl.dsp.exec_cmd(logout))
-    hl.bind("W", hl.dsp.exec_cmd("wlogout"))
+	hl.bind("S", hl.dsp.exec_cmd(shutdown))
+	hl.bind("R", hl.dsp.exec_cmd(reboot))
+	hl.bind("SHIFT + S", hl.dsp.exec_cmd(sleep))
+	hl.bind("H", hl.dsp.exec_cmd(hibernate))
+	hl.bind("L", hl.dsp.exec_cmd(lock))
+	hl.bind("SHIFT + L", hl.dsp.exec_cmd(logout))
+	hl.bind("W", hl.dsp.exec_cmd("wlogout"))
 
-    hl.bind("ESCAPE", hl.dsp.submap("reset"))
+	hl.bind("ESCAPE", hl.dsp.submap("reset"))
 end)
