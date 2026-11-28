@@ -1,12 +1,19 @@
 mode: session
 
 windows:
-  - command: nvim
-    name: nvim
-    focus: true
-  - command: 
-    name: shell
-    split: vertical
-  - command: opencode
-    name: opencode
-    split: horizontal
+  - name: nvim
+    panes:
+      - command: nvim
+        name: nvim
+        focus: true
+        
+  - name: shell
+    panes:
+      - command: 
+        name: shell
+
+  - name: opencode
+    panes:
+      - command: opencode
+        name: opencode
+
