@@ -1,6 +1,6 @@
-mode: window
+mode: session
 
-panes:
+windows:
   - command: nvim
     name: nvim
     focus: true
