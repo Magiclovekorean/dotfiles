@@ -17,8 +17,8 @@ windows:
       - command: opencode
         name: opencode
 
-  - name: claude code
+  - name: claude
     panes:
       - command: claude
-        name: claude code
+        name: claude
 
