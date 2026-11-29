@@ -98,9 +98,12 @@
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.${username} = {
     isNormalUser = true;
-    extraGroups = ["wheel" "storage"];
+    extraGroups = ["wheel" "storage" "docker"];
     shell = pkgs.zsh;
   };
+
+  # Docker
+  virtualisation.docker.enable = true;
 
   # You can use https://search.nixos.org/ to find more packages (and options).
   environment.systemPackages = with pkgs; [
