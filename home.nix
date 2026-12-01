@@ -716,8 +716,6 @@ in {
 
     usbimager
 
-    stretchly
-
     xournalpp
     libreoffice
 
