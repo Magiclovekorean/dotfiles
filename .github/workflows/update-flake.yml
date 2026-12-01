@@ -48,6 +48,7 @@ jobs:
         with:
           commit-message: "chore(deps): update flake.lock"
           branch: chore/update-flake-lock
+          base: main
           title: Update flake.lock
           body: |
             Update flake.lock
