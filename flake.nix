@@ -31,7 +31,7 @@
     };
 
     workmux = {
-      url = "github:raine/workmux/ac4cb781ea6e4fa47233f52664f6a84c0522e5d9";
+      url = "github:raine/workmux";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
