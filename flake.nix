@@ -50,13 +50,19 @@
     lib = nixpkgs.lib;
 
     # Override workmux to disable tests (upstream flaky test fails on current nixpkgs)
-    workmuxNoTests = workmux // {
-      packages = lib.mapAttrs (_system: pkgs:
-        pkgs // {
-          default = pkgs.default.overrideAttrs (old: { doCheck = false; });
-        }
-      ) workmux.packages;
-    };
+    workmuxNoTests =
+      workmux
+      // {
+        packages =
+          lib.mapAttrs (
+            _system: pkgs:
+              pkgs
+              // {
+                default = pkgs.default.overrideAttrs (old: {doCheck = false;});
+              }
+          )
+          workmux.packages;
+      };
 
     mkHost = host: let
       username = lib.trim (builtins.readFile ./hosts/${host}/username);
