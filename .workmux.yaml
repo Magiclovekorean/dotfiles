@@ -1,0 +1,24 @@
+mode: session
+
+windows:
+  - name: nvim
+    panes:
+      - command: nvim
+        name: nvim
+        focus: true
+        
+  - name: shell
+    panes:
+      - command: 
+        name: shell
+
+  - name: opencode
+    panes:
+      - command: opencode
+        name: opencode
+
+  - name: claude
+    panes:
+      - command: claude
+        name: claude
+
