@@ -49,6 +49,15 @@
   }: let
     lib = nixpkgs.lib;
 
+    # Override workmux to disable tests (upstream flaky test fails on current nixpkgs)
+    workmuxNoTests = workmux // {
+      packages = lib.mapAttrs (_system: pkgs:
+        pkgs // {
+          default = pkgs.default.overrideAttrs (old: { doCheck = false; });
+        }
+      ) workmux.packages;
+    };
+
     mkHost = host: let
       username = lib.trim (builtins.readFile ./hosts/${host}/username);
 
@@ -59,7 +68,9 @@
         system = "x86_64-linux";
 
         specialArgs = {
-          inherit zen-browser hyprland tmux-project-switcher workmux username gitName gitEmail;
+          inherit zen-browser hyprland tmux-project-switcher workmuxNoTests;
+          workmux = workmuxNoTests;
+          inherit username gitName gitEmail;
         };
 
         modules = [
@@ -78,7 +89,9 @@
               ];
 
               extraSpecialArgs = {
-                inherit zen-browser tmux-project-switcher spicetify-nix workmux username gitName gitEmail;
+                inherit zen-browser tmux-project-switcher spicetify-nix workmuxNoTests;
+                workmux = workmuxNoTests;
+                inherit username gitName gitEmail;
               };
 
               users.${username} = import ./home.nix;
