@@ -639,34 +639,7 @@ in {
         cp completion/_zscroll $out/share/zsh/site-functions/_zscroll
       '';
     })
-    # Install nmrs-gui
-    (rustPlatform.buildRustPackage {
-      pname = "nmrs-gui";
-      version = "9ff7f8f";
-
-      src = fetchFromGitHub {
-        owner = "networkmanager-rs";
-        repo = "nmrs-gui";
-        rev = "9ff7f8f3759e876b4488102c192a31886581020f";
-
-        hash = "sha256-sA4D98pVdwu7vjxj4UOWBrT1GzMVxJc4ckoojmpIdaw=";
-      };
-
-      cargoHash = "sha256-/i9+33zs6wJWMZfjYhRg/SzYD0n7XuuD0FbbnOMyfQg=";
-
-      nativeBuildInputs = [
-        pkg-config
-        wrapGAppsHook4
-      ];
-
-      buildInputs = [
-        gtk4
-        libadwaita
-        networkmanager
-      ];
-
-      doCheck = false;
-    })
+    impala
 
     qt5.qtwayland
     qt6.qtwayland
