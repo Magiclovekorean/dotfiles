@@ -19,6 +19,7 @@
   };
 
   # systemd-networkd for wired/Ethernet
+  networking.useNetworkd = true;
   systemd.network.enable = true;
   systemd.network.networks = {
     "20-wired" = {
