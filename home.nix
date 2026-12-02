@@ -249,22 +249,6 @@ in {
   services.cliphist.enable = true;
   services.mako.enable = true;
 
-  services.ollama = {
-    enable = true;
-    # Vulkan-enabled build so the Iris Xe iGPU can be used (plain pkgs.ollama
-    # ships CPU backends only). Same version, from the binary cache.
-    package = pkgs.ollama-vulkan;
-    environmentVariables = {
-      # Default 4096 (VRAM-tier fallback) truncates OpenCode/Claude Code
-      # prompts (~6k tokens) and defeats the prompt cache. 16384 costs
-      # ~1.5 GiB KV cache for qwen3-coder:30b (96 KiB/token).
-      OLLAMA_CONTEXT_LENGTH = "16384";
-      # Ollama drops integrated GPUs by default; the startup log explicitly
-      # says: "dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1".
-      OLLAMA_IGPU_ENABLE = "1";
-    };
-  };
-
   programs.hyprlock.enable = true;
   services.hyprsunset.enable = true;
 
@@ -290,22 +274,7 @@ in {
       executable = true;
     }) (builtins.readDir ./bin)
     // claude_links "agents"
-    // claude_links "commands"
-    // {
-      ".local/share/applications/open-webui.desktop" = {
-        text = ''
-          [Desktop Entry]
-          Name=Open WebUI
-          Comment=Web GUI for Ollama
-          Exec=${pkgs.xdg-utils}/bin/xdg-open http://localhost:8080
-          Terminal=false
-          Type=Application
-          Categories=Network;Development;
-          Icon=web-browser
-          StartupNotify=true
-        '';
-      };
-    };
+    // claude_links "commands";
 
   # Spotify via spicetify-nix (patched build). Hides the Home page's shelves
   # while keeping its header/filter chips. Selectors are unverified against the
@@ -670,34 +639,7 @@ in {
         cp completion/_zscroll $out/share/zsh/site-functions/_zscroll
       '';
     })
-    # Install nmrs-gui
-    (rustPlatform.buildRustPackage {
-      pname = "nmrs-gui";
-      version = "9ff7f8f";
-
-      src = fetchFromGitHub {
-        owner = "networkmanager-rs";
-        repo = "nmrs-gui";
-        rev = "9ff7f8f3759e876b4488102c192a31886581020f";
-
-        hash = "sha256-sA4D98pVdwu7vjxj4UOWBrT1GzMVxJc4ckoojmpIdaw=";
-      };
-
-      cargoHash = "sha256-/i9+33zs6wJWMZfjYhRg/SzYD0n7XuuD0FbbnOMyfQg=";
-
-      nativeBuildInputs = [
-        pkg-config
-        wrapGAppsHook4
-      ];
-
-      buildInputs = [
-        gtk4
-        libadwaita
-        networkmanager
-      ];
-
-      doCheck = false;
-    })
+    impala
 
     qt5.qtwayland
     qt6.qtwayland
@@ -715,8 +657,6 @@ in {
     gcc
 
     usbimager
-
-    stretchly
 
     xournalpp
     libreoffice

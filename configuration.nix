@@ -6,7 +6,30 @@
   hyprland,
   ...
 }: {
-  networking.networkmanager.enable = true;
+  # Network: iwd for WiFi (impala TUI), systemd-networkd for wired
+  networking.networkmanager.enable = false;
+
+  networking.wireless.iwd = {
+    enable = true;
+    settings = {
+      General = {
+        EnableNetworkConfiguration = true;  # iwd handles DHCP/DNS for WiFi
+      };
+    };
+  };
+
+  # systemd-networkd for wired/Ethernet
+  systemd.network.enable = true;
+  systemd.network.networks = {
+    "20-wired" = {
+      matchConfig.Name = "en*";
+      networkConfig = {
+        DHCP = "yes";
+        IPv6PrivacyExtensions = true;
+      };
+    };
+  };
+  systemd.network.netdevs = {};
 
   boot.kernelPackages = pkgs.linuxPackages_zen;
 
@@ -158,17 +181,6 @@
     environmentVariables = {
       OLLAMA_GPU_LAYERS = "0";
       OLLAMA_NUM_CTX = "4096";
-    };
-  };
-
-  # Open WebUI — web GUI for Ollama (and other backends)
-  # Access at http://localhost:8080
-  services.open-webui = {
-    enable = true;
-    host = "127.0.0.1";
-    port = 8080;
-    environment = {
-      OLLAMA_BASE_URL = "http://127.0.0.1:11434";
     };
   };
 
