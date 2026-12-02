@@ -6,12 +6,30 @@
   hyprland,
   ...
 }: {
-  networking.networkmanager = {
+  # Network: iwd for WiFi (impala TUI), systemd-networkd for wired
+  networking.networkmanager.enable = false;
+
+  networking.wireless.iwd = {
     enable = true;
-    wifi.backend = "iwd";
+    settings = {
+      General = {
+        EnableNetworkConfiguration = true;  # iwd handles DHCP/DNS for WiFi
+      };
+    };
   };
 
-  networking.wireless.iwd.enable = true;
+  # systemd-networkd for wired/Ethernet
+  systemd.network.enable = true;
+  systemd.network.networks = {
+    "20-wired" = {
+      matchConfig.Name = "en*";
+      networkConfig = {
+        DHCP = "yes";
+        IPv6PrivacyExtensions = true;
+      };
+    };
+  };
+  systemd.network.netdevs = {};
 
   boot.kernelPackages = pkgs.linuxPackages_zen;
 
