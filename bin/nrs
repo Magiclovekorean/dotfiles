@@ -44,5 +44,8 @@ if [[ ! -d "$FLAKE_DIR" ]]; then
     exit 1
 fi
 
+# Resolve to absolute path (sudo changes working directory)
+FLAKE_DIR="$(realpath "$FLAKE_DIR")"
+
 echo "Rebuilding host: $HOST from flake: $FLAKE_DIR"
 exec sudo nixos-rebuild switch --flake "$FLAKE_DIR#$HOST"
