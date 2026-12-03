@@ -9,4 +9,8 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - name: Trigger Coderabbit Review
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
+          gh pr comment "${PR_NUMBER}" --body "@coderabbit review"
