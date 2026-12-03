@@ -649,6 +649,7 @@ in {
     eza
     bat
     zoxide
+    jq
 
     pnpm
     lazygit
