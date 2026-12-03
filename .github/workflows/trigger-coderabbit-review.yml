@@ -3,6 +3,7 @@ name: Trigger Coderabbit Review
 on:
   pull_request_target:
     types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
 
 jobs:
   trigger-coderabbit-review:
