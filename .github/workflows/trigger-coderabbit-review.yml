@@ -7,6 +7,9 @@ on:
 jobs:
   trigger-coderabbit-review:
     runs-on: ubuntu-22.04
+    permissions:
+      pull-requests: write
+      contents: read
     steps:
       - name: Trigger Coderabbit Review
         env:
