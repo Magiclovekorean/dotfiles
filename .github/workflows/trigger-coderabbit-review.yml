@@ -1,11 +1,12 @@
 name: Trigger Coderabbit Review
- 
-on: [pull_request]
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
 
 jobs:
-    download-repo:
-        runs-on: ubuntu-26.04
-        steps:
-            - name: Download repo
-              uses: actions/checkout@v7
-              
+  trigger-coderabbit-review:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Trigger Coderabbit Review
+        run: |
