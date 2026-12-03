@@ -1,5 +1,4 @@
 name: Claude Assistant
-
 on:
   issue_comment:
     types: [created]
@@ -13,38 +12,28 @@ on:
 jobs:
   claude-response:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
     steps:
       - uses: anthropics/claude-code-action@v1
+        env:
+          ANTHROPIC_API_KEY: ""
+          ANTHROPIC_BASE_URL: "https://openrouter.ai/api"
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY: "1"
 
         with:
-          anthropic_api_key: ""
-          openrouter_auth_token: ${{ secrets.OPENROUTER_API_KEY }}
-          anthropic_base_url: "https://openrouter.ai/api"
-          claude_code_enable_gateway_model_discovery: "1"
-                     # Or use OAuth token instead:
-          # claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-
-          # Optional: provide a prompt for automation workflows
-          # prompt: "Review this PR for security issues"
+          # prompt: "TODO: "
 
           # Optional: pass advanced arguments to Claude CLI
-          # claude_args: |
-          #   --max-turns 10
-          #   --model claude-4-0-sonnet-20250805
+          claude_args: |
+            --max-turns 10
+            --model nvidia/nemotron-3-ultra-550b-a55b:free
 
-          # Optional: add custom plugin marketplaces
-          # plugin_marketplaces: "https://github.com/anthropics/claude-plugins-official.git\nhttps://github.com/user/marketplace.git"
-          # Optional: install Claude Code plugins
-          # plugins: "code-review@claude-plugins-official\nfeature-dev@claude-plugins-official"
-
-          # Optional: add custom trigger phrase (default: @claude)
-          # trigger_phrase: "/claude"
-          # Optional: add assignee trigger for issues
-          # assignee_trigger: "claude"
-          # Optional: add label trigger for issues
-          # label_trigger: "claude"
           # Optional: grant additional permissions (requires corresponding GitHub token permissions)
           # additional_permissions: |
           #   actions: read
           # Optional: allow bot users to trigger the action
-          # allowed_bots: "dependabot[bot],renovate[bot]"
+          # allowed_bots: "dependabot[bot],renovate[bot]"     
