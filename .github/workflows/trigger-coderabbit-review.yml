@@ -10,10 +10,19 @@ jobs:
     permissions:
       pull-requests: write
       contents: read
+
     steps:
       - name: Trigger Coderabbit Review
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_REPOSITORY: ${{ github.repository }}
+          AUTHOR_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
         run: |
-          gh pr comment "${PR_NUMBER}" --body "@coderabbit review"
+          if [ -z "${AUTHOR_TOKEN}" ]; then
+            echo "::warning::AUTHOR_TOKEN is not set"
+            exit 0
+          fi
+          GH_TOKEN="${AUTHOR_TOKEN}" \
+            gh pr comment "${PR_NUMBER}" \
+              --body "@coderabbit review" \
+              --repo "${GH_REPOSITORY}"
