@@ -12,7 +12,8 @@ jobs:
     if: >-
       ${{ github.event.workflow_run.conclusion == 'failure' &&
           github.event.workflow_run.name != 'Diagnose failed github action' &&
-          github.event.workflow_run.name != 'Make @claude available on comments on pull requests and issues' }}
+          github.event.workflow_run.name != 'Make @claude available on comments on pull requests and issues' &&
+          github.event.workflow_run.name != 'Open PR for Claude branch' }}
     runs-on: ubuntu-22.04
     permissions:
       contents: read
@@ -70,16 +71,10 @@ jobs:
           1. Read the failure logs with `gh run view @@RUN_ID@@ --log-failed` and the relevant workflow files, and find the root cause.
           2. Decide whether it can be fixed from this repository.
 
-          If it CAN be fixed here, the task is NOT done until a pull request exists. Pushing a branch is not enough, and the "Create PR" link does not count:
+          If it CAN be fixed here:
           a. Make the fix on the current `claude/issue-*` branch, commit it, and run `git push -u origin HEAD`.
-          b. Check for an existing PR: `gh pr list --head "$(git branch --show-current)" --json url`. If one exists, skip to (d).
-          c. Create the PR yourself with the gh CLI (do not just print a link):
-             `gh pr create --base main --head "$(git branch --show-current)" --title "fix: <short summary>" --body "<diagnosis and what you changed>
-
-          closes #@@ISSUE_NUMBER@@"`
-             If it fails, retry once.
-          d. Confirm with `gh pr view --json url -q .url`, then comment the PR URL on this issue with `gh issue comment @@ISSUE_NUMBER@@ --body "..."`.
-          e. If the PR still cannot be created, comment the exact error output on this issue. Never finish without either a PR URL or the error.
+          b. Do NOT open a pull request yourself. A separate workflow opens it with maintainer credentials and comments the PR link on this issue. Your job ends once the branch is pushed.
+          c. Comment on this issue naming the branch you pushed and explaining the change.
 
           If it CANNOT be fixed here, do not open a PR. Explain clearly in a comment on this issue why it failed, what is causing it, and why it cannot be fixed from this repository.
 
