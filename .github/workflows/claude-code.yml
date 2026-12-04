@@ -16,17 +16,26 @@ jobs:
       issues: write
       actions: read
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
       - uses: anthropics/claude-code-action@v1
         env:
           ANTHROPIC_API_KEY: ""
           ANTHROPIC_BASE_URL: "https://openrouter.ai/api"
+          ANTHROPIC_AUTH_TOKEN: ${{ secrets.OPENROUTER_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY: "1"
 
         with:
+          # Use the built-in workflow token so no Claude GitHub App / OIDC is needed
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+
+          # OpenRouter key passed as the API key the action requires
+          anthropic_api_key: ${{ secrets.OPENROUTER_API_KEY }}
+
           # Optional: pass advanced arguments to Claude CLI
           claude_args: |
-            --model nvidia/nemotron-3-ultra-550b-a55b:free
+            --model anthropic/claude-haiku-5.5
 
           # Optional: grant additional permissions (requires corresponding GitHub token permissions)
           additional_permissions: |
