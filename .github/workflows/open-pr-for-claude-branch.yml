@@ -1,0 +1,65 @@
+name: Open PR for Claude branch
+
+# Claude's job runs with GITHUB_TOKEN, which can't trigger other workflows.
+# This job opens the PRs with the PAT instead, so CodeRabbit's trigger runs,
+# and the PAT never reaches Claude's job.
+on:
+  workflow_run:
+    workflows: ["Make @claude available on comments on pull requests and issues"]
+    types: [completed]
+
+jobs:
+  open-pr:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    steps:
+      # Checks out the default branch only. Claude's branch is never executed here.
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Open PRs for Claude branches
+        env:
+          GH_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          if [ -z "${GH_TOKEN}" ]; then
+            echo "::error::PERSONAL_ACCESS_TOKEN is not set"
+            exit 1
+          fi
+
+          git fetch --no-tags origin '+refs/heads/claude/issue-*:refs/remotes/origin/claude/issue-*'
+
+          for remote_ref in $(git for-each-ref --format='%(refname:short)' 'refs/remotes/origin/claude/issue-*'); do
+            branch="${remote_ref#origin/}"
+
+            issue=$(printf '%s\n' "${branch}" | sed -n 's#^claude/issue-\([0-9]\+\)-.*#\1#p')
+            if [ -z "${issue}" ]; then
+              echo "Skipping ${branch}: no issue number in branch name"
+              continue
+            fi
+
+            # No commits ahead of main means nothing to review (already merged)
+            ahead=$(git rev-list --count "origin/main..${remote_ref}" || echo 0)
+            if [ "${ahead}" -eq 0 ]; then
+              continue
+            fi
+
+            open=$(gh pr list --repo "${GH_REPOSITORY}" --head "${branch}" --state open --json number --jq 'length')
+            if [ "${open}" -gt 0 ]; then
+              echo "PR already open for ${branch}"
+              continue
+            fi
+
+            title=$(git log -1 --format=%s "${remote_ref}")
+            commit_body=$(git log -1 --format=%b "${remote_ref}")
+            body=$(printf '%s\n\nCreated from Claude branch `%s`.\n\ncloses #%s' "${commit_body}" "${branch}" "${issue}")
+
+            url=$(gh pr create --repo "${GH_REPOSITORY}" --base main --head "${branch}" --title "${title}" --body "${body}")
+            echo "Opened ${url}"
+
+            gh issue comment "${issue}" --repo "${GH_REPOSITORY}" --body "Pull request opened for \`${branch}\`: ${url}"
+          done
