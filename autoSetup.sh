@@ -3,8 +3,12 @@ set -euo pipefail
 
 reuse=0
 
-# Ask for hostname
-read -rp "Enter hostname: " user_hostname
+# Ask for hostname (re-prompt if it contains the 'changeme' placeholder, which setup rewrites)
+while true; do
+    read -rp "Enter hostname: " user_hostname
+    [[ "$user_hostname" == *changeme* ]] || break
+    echo "hostname cannot contain 'changeme', enter another" >&2
+done
 [[ -n "$user_hostname" ]] || { echo "hostname cannot be empty" >&2; exit 1; }
 # Hostname is used as a path under hosts/. Allow RFC 1123 labels plus underscore
 # (accepted by NixOS for compatibility). Must not start or end with hyphen.
@@ -28,7 +32,7 @@ fi
 if (( reuse )); then
     # Keep the committed host files as they are; only read the identity from them
     username=$(tr -d '[:space:]' < "hosts/$user_hostname/username")
-    [[ -n "$username" && "$username" != "<USERNAME>" ]] || { echo "hosts/$user_hostname/username is not set" >&2; exit 1; }
+    [[ -n "$username" && "$username" != "<USERNAME>" && "$username" != "changeme" ]] || { echo "hosts/$user_hostname/username is not set" >&2; exit 1; }
     git_name=$(< "hosts/$user_hostname/git-name")
     git_name=$(echo "$git_name" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
     [[ -n "$git_name" && "$git_name" != "<GITNAME>" ]] || { echo "hosts/$user_hostname/git-name is not set" >&2; exit 1; }
@@ -37,7 +41,7 @@ if (( reuse )); then
 else
     # Add device to hosts/
     cp -r hosts/example "hosts/$user_hostname"
-    sed -i "s/<HOSTNAME>/$user_hostname/g" hosts/$user_hostname/*.nix
+    sed -i "s/changeme-host/$user_hostname/g" hosts/$user_hostname/*.nix
 fi
 
 # Generate hardware-configuration.nix and move it to dotfiles dir
@@ -64,7 +68,7 @@ echo "$username" > "/mnt/home/$username/.username"
 if (( ! reuse )); then
     # Substitute the username into the copied host; the flake reads
     # hosts/<host>/username at evaluation time
-    sed -i "s/<USERNAME>/$username/g" "hosts/$user_hostname/username" hosts/$user_hostname/*.nix
+    sed -i "s/changeme/$username/g" "hosts/$user_hostname/username" hosts/$user_hostname/*.nix
 
     # Substitute the git identity; same pattern, separate files
     sed -i "s/<GITNAME>/$git_name/g" "hosts/$user_hostname/git-name"
