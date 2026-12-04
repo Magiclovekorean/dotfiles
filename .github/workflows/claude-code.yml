@@ -36,6 +36,7 @@ jobs:
           # Optional: pass advanced arguments to Claude CLI
           claude_args: |
             --model anthropic/claude-haiku-5.5
+            --allowedTools "Bash,Read,Write,Edit,MultiEdit,Glob,Grep,NotebookEdit,WebFetch,WebSearch,Task,TodoWrite"
 
           # Optional: grant additional permissions (requires corresponding GitHub token permissions)
           additional_permissions: |
