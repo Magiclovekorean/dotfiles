@@ -1,0 +1,60 @@
+name: Diagnose failed github action
+
+on:
+  workflow_run:
+    workflows: ["*"]
+    types: [completed]
+
+jobs:
+  diagnose:
+    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+    steps:
+      - name: Create issue and invoke Claude
+        env:
+          GH_REPOSITORY: ${{ github.repository }}
+          AUTHOR_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_CREATED_AT: ${{ github.event.workflow_run.created_at }}
+          RUN_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ -z "${AUTHOR_TOKEN}" ]; then
+            echo "::warning::AUTHOR_TOKEN is not set"
+            exit 0
+          fi
+
+          # Create issue with failure details
+          ISSUE_BODY=$(cat <<EOF
+          Workflow **${WORKFLOW_NAME}** failed.
+
+          **Run Details:**
+          - Run URL: ${RUN_URL}
+          - Run ID: ${RUN_ID}
+          - Branch: ${RUN_HEAD_BRANCH}
+          - Commit: ${RUN_HEAD_SHA}
+          - Started: ${RUN_CREATED_AT}
+          - Conclusion: ${RUN_CONCLUSION}
+          EOF
+          )
+
+          ISSUE_URL=$(GH_TOKEN="${AUTHOR_TOKEN}" gh issue create \
+            --title "🤖 Failed workflow: ${WORKFLOW_NAME}" \
+            --body "${ISSUE_BODY}" \
+            --repo "${GH_REPOSITORY}" \
+            --label "failed-workflow,needs-diagnosis")
+
+          echo "Created issue: ${ISSUE_URL}"
+          ISSUE_NUMBER="${ISSUE_URL##*/}"
+
+          # The comment (not the issue body) is what triggers claude-code.yml
+          GH_TOKEN="${AUTHOR_TOKEN}" gh issue comment "${ISSUE_NUMBER}" \
+            --repo "${GH_REPOSITORY}" \
+            --body "@claude diagnose the failed github action (run ${RUN_URL}) and provide a diagnosis. If it can be fixed from the dotfiles repository, create a PR fixing it, in the PR, add \"closes #${ISSUE_NUMBER}\". If not, explain the issue clearly in a comment on this GH issue. In either case, provide an explanation of the failed github action (why it failed) and what is causing it."
