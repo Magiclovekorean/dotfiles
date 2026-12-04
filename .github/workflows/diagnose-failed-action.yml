@@ -6,14 +6,72 @@ on:
     types: [completed]
 
 jobs:
+  # Runs only after "Make @claude…" finishes. Claude's job uses GITHUB_TOKEN,
+  # which can't trigger other workflows, so this job opens the PRs for
+  # claude/issue-N-* branches with the PAT. The PAT never reaches Claude's job.
+  open-pr:
+    if: github.event.workflow_run.name == 'Make @claude available on comments on pull requests and issues'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    steps:
+      # Checks out the default branch only. Claude's branch is never executed here.
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Open PRs for Claude branches
+        env:
+          GH_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          if [ -z "${GH_TOKEN}" ]; then
+            echo "::error::PERSONAL_ACCESS_TOKEN is not set"
+            exit 1
+          fi
+
+          git fetch --no-tags origin '+refs/heads/claude/issue-*:refs/remotes/origin/claude/issue-*'
+
+          for remote_ref in $(git for-each-ref --format='%(refname:short)' 'refs/remotes/origin/claude/issue-*'); do
+            branch="${remote_ref#origin/}"
+
+            issue=$(printf '%s\n' "${branch}" | sed -n 's#^claude/issue-\([0-9]\+\)-.*#\1#p')
+            if [ -z "${issue}" ]; then
+              echo "Skipping ${branch}: no issue number in branch name"
+              continue
+            fi
+
+            # No commits ahead of main means nothing to review (already merged)
+            ahead=$(git rev-list --count "origin/main..${remote_ref}" || echo 0)
+            if [ "${ahead}" -eq 0 ]; then
+              continue
+            fi
+
+            open=$(gh pr list --repo "${GH_REPOSITORY}" --head "${branch}" --state open --json number --jq 'length')
+            if [ "${open}" -gt 0 ]; then
+              echo "PR already open for ${branch}"
+              continue
+            fi
+
+            title=$(git log -1 --format=%s "${remote_ref}")
+            commit_body=$(git log -1 --format=%b "${remote_ref}")
+            body=$(printf '%s\n\nCreated from Claude branch `%s`.\n\ncloses #%s' "${commit_body}" "${branch}" "${issue}")
+
+            url=$(gh pr create --repo "${GH_REPOSITORY}" --base main --head "${branch}" --title "${title}" --body "${body}")
+            echo "Opened ${url}"
+
+            gh issue comment "${issue}" --repo "${GH_REPOSITORY}" --body "Pull request opened for \`${branch}\`: ${url}"
+          done
+
   diagnose:
-    # Skip failures of the diagnosis itself and of the @claude responder,
-    # otherwise a failed Claude run pings @claude again in an endless loop
+    # Skip failures of the diagnosis itself, of the @claude responder, and of
+    # this workflow's own open-pr job, otherwise a failure pings @claude in a loop
     if: >-
       ${{ github.event.workflow_run.conclusion == 'failure' &&
           github.event.workflow_run.name != 'Diagnose failed github action' &&
-          github.event.workflow_run.name != 'Make @claude available on comments on pull requests and issues' &&
-          github.event.workflow_run.name != 'Open PR for Claude branch' }}
+          github.event.workflow_run.name != 'Make @claude available on comments on pull requests and issues' }}
     runs-on: ubuntu-22.04
     permissions:
       contents: read
