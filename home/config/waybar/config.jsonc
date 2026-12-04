@@ -54,7 +54,7 @@
         "tooltip-format-ethernet": "{ifname} ",
         "tooltip-format-disconnected": "󰖪",
         "max-length": 50,
-        "on-click": "exec nmrs-gui"
+        "on-click": "exec foot --title=impala impala"
     },
     "clock": {
       "format": "{:%H:%M}",
@@ -64,7 +64,7 @@
           "today": "<span color='#75f1fa'><b>{}</b></span>"
         }
       },
-      "on-click": "brave-origin --app=https://calendar.notion.so"
+      "on-click": "chromium --app=https://calendar.notion.so"
     },
     "pulseaudio": {
         "format": "{volume}% {icon}",

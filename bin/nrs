@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# nrs - NixOS rebuild switch
+# Usage: nrs [flake-directory]
+# Default flake directory: $HOME/Desktop/repos/dotfiles
+# Reads hostname from ~/.hostname
+
+set -euo pipefail
+
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+    cat <<'EOF'
+Usage: nrs [flake-directory]
+
+Rebuild and switch NixOS configuration for the current host.
+
+Arguments:
+  flake-directory    Path to the flake directory (default: $HOME/Desktop/repos/dotfiles)
+
+The hostname is read from ~/.hostname (one line, matching a directory under hosts/).
+
+Examples:
+  nrs                           # Rebuild from default flake directory
+  nrs /path/to/flake            # Rebuild from custom flake directory
+EOF
+    exit 0
+fi
+
+FLAKE_DIR="${1:-$HOME/Desktop/repos/dotfiles}"
+HOSTNAME_FILE="$HOME/.hostname"
+
+if [[ ! -f "$HOSTNAME_FILE" ]]; then
+    echo "Error: $HOSTNAME_FILE not found" >&2
+    exit 1
+fi
+
+HOST="$(<"$HOSTNAME_FILE")"
+
+if [[ -z "$HOST" ]]; then
+    echo "Error: hostname is empty in $HOSTNAME_FILE" >&2
+    exit 1
+fi
+
+if [[ ! -d "$FLAKE_DIR" ]]; then
+    echo "Error: flake directory '$FLAKE_DIR' does not exist" >&2
+    exit 1
+fi
+
+# Resolve to absolute path (sudo changes working directory)
+FLAKE_DIR="$(realpath "$FLAKE_DIR")"
+
+echo "Rebuilding host: $HOST from flake: $FLAKE_DIR"
+exec sudo nixos-rebuild switch --flake "$FLAKE_DIR#$HOST"
