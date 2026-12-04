@@ -136,11 +136,14 @@
     pipewire.jack # provides pw-jack wrapper for JACK apps
   ];
 
-  # Chromium managed policies (read from /etc/chromium/policies/managed on Linux).
-  # Unverified: the path is from memory and has not been tested with a build or a running browser.
-  environment.etc."chromium/policies/managed/dotfiles.json".text = builtins.toJSON {
-    PasswordManagerEnabled = false;
-    BookmarkBarEnabled = false;
+  # Chromium managed policies. The NixOS module writes them to the managed-policy dirs
+  # (/etc/chromium, /etc/opt/chrome, /etc/brave); verify at chromium://policy.
+  programs.chromium = {
+    enable = true;
+    extraOpts = {
+      PasswordManagerEnabled = false;
+      BookmarkBarEnabled = false;
+    };
   };
 
   # List services that you want to enable:

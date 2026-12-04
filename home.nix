@@ -28,7 +28,7 @@
       ]
   );
   # Firefox-family add-ons, shared by Zen and LibreWolf.
-  # Add-on IDs checked against addons.mozilla.org/api/v5 (uBlock Origin ID from memory).
+  # Add-on IDs checked against addons.mozilla.org/api/v5.
   firefoxExtensionSettings = {
     "uBlock0@raymondhill.net" = {
       installation_mode = "force_installed";
@@ -376,23 +376,26 @@ in {
           };
         };
       PasswordManagerEnabled = false;
+      # Dedicated policy: browser.toolbars.bookmarks.visibility is not on the Preferences allowlist.
+      DisplayBookmarksToolbar = "never";
       Preferences = {
-        # Hide the bookmarks toolbar.
-        "browser.toolbars.bookmarks.visibility" = "never";
-        # Vertical tabs (Firefox 136+).
-        "sidebar.verticalTabs" = true;
         # Turn off saved-password suggestions and autofill prompts.
         "signon.rememberSignons" = false;
         "signon.autofillForms" = false;
         "signon.generation.enabled" = false;
       };
     };
-    # Make the Tokyo Night theme the active theme.
-    settings."extensions.activeThemeID" = "{cebd391d-f568-473f-bb6e-698d08ec81ec}";
+    settings = {
+      # Make the Tokyo Night theme the active theme.
+      "extensions.activeThemeID" = "{cebd391d-f568-473f-bb6e-698d08ec81ec}";
+      # Vertical tabs. Set here, not via policy: the Preferences policy only allows the
+      # sidebar. prefix from Firefox 151.
+      "sidebar.verticalTabs" = true;
+    };
   };
 
-  # home-manager's programs.chromium has no policy options (no extraOpts), so Chromium
-  # policies are written system-wide in configuration.nix. Only extensions are set here.
+  # Chromium policies live in the NixOS module (programs.chromium.extraOpts in
+  # configuration.nix); home-manager's module only handles extensions.
   programs.chromium = {
     enable = true;
     extensions = chromiumExtensions;
