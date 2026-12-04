@@ -513,6 +513,7 @@ in {
     stylua
     ruff
     alejandra
+    shfmt
 
     bootdev-cli
 

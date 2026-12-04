@@ -12,7 +12,10 @@ return {
         json = { "prettier" },
         lua = { "stylua" },
         python = { "ruff_organize_imports", "ruff_format" },
-        nix = { "alejandra" }
+        nix = { "alejandra" },
+        sh = { "shfmt" },
+        bash = { "shfmt" },
+        zsh = { "shfmt" }
       },
         
     formatters = {
@@ -21,6 +24,9 @@ return {
         },
         stylua = {
           prepend_args = { "--indent-type", "Spaces", "--indent-width", "4" },
+        },
+        shfmt = {
+          prepend_args = { "-i", "4", "-ci" },
         },
     },
 },
