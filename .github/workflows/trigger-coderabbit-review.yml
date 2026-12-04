@@ -24,5 +24,5 @@ jobs:
           fi
           GH_TOKEN="${AUTHOR_TOKEN}" \
             gh pr comment "${PR_NUMBER}" \
-              --body "@coderabbit review" \
+              --body "@coderabbitai review" \
               --repo "${GH_REPOSITORY}"
