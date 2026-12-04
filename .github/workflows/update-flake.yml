@@ -29,18 +29,9 @@ jobs:
       - name: Update flake.lock
         run: nix flake update
 
-      - name: Check flake
-        run: nix flake check --print-build-logs
-
-      - name: Build for all hosts
+      - name: Test flake
         run: |
-          for host in hosts/*/; do
-            host=${host%/}
-            host=${host#hosts/}
-            [[ $host == "example" ]] && continue
-            echo "Building $host"
-            nix build --no-link --print-build-logs ".#nixosConfigurations.$host.config.system.build.toplevel"
-          done
+          bash tests/test-flake.sh
 
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v8
