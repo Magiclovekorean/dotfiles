@@ -19,6 +19,9 @@ jobs:
       issues: write
       actions: read
     steps:
+      - name: Install nix
+        uses: DeterminateSystems/determinate-nix-action@v3
+
       - name: Create issue and invoke Claude
         env:
           GH_REPOSITORY: ${{ github.repository }}
