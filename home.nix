@@ -27,6 +27,45 @@
         cancel
       ]
   );
+  # Firefox-family add-ons, shared by Zen and LibreWolf.
+  # Add-on IDs checked against addons.mozilla.org/api/v5 (uBlock Origin ID from memory).
+  firefoxExtensionSettings = {
+    "uBlock0@raymondhill.net" = {
+      installation_mode = "force_installed";
+      install_url = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi";
+      default_area = "navbar";
+    };
+    "78272b6fa58f4a1abaac99321d503a20@proton.me" = {
+      installation_mode = "force_installed";
+      install_url = "https://addons.mozilla.org/firefox/downloads/latest/proton-pass/latest.xpi";
+      default_area = "navbar";
+    };
+    "addon@darkreader.org" = {
+      installation_mode = "force_installed";
+      install_url = "https://addons.mozilla.org/firefox/downloads/latest/darkreader/latest.xpi";
+      default_area = "navbar";
+    };
+    "extension@kimchi-reader.app" = {
+      installation_mode = "force_installed";
+      install_url = "https://addons.mozilla.org/firefox/downloads/latest/kimchi-reader/latest.xpi";
+      default_area = "navbar";
+    };
+    "myallychou@gmail.com" = {
+      installation_mode = "force_installed";
+      install_url = "https://addons.mozilla.org/firefox/downloads/latest/youtube-recommended-videos/latest.xpi";
+      default_area = "navbar";
+    };
+  };
+
+  # Chromium extensions from the Chrome Web Store.
+  chromiumExtensions = [
+    {id = "cjpalhdlnbpafiamejdnhcphjbkeiagm";} # uBlock Origin
+    {id = "ghmbeldphafepmbegfdlkpapadhbakde";} # Proton Pass
+    {id = "eimadpbcbfnmbkopoojfekhnkhdbieeh";} # Dark Reader
+    {id = "mhballnbcieehgglecpjocnbggoogbge";} # Kimchi Reader (paid subscription)
+    {id = "khncfooichmfjbepaaaebmommgaepoid";} # Unhook
+  ];
+
   dotfiles = "${config.home.homeDirectory}/Desktop/repos/dotfiles/home/config";
   create_symlink = path: config.lib.file.mkOutOfStoreSymlink path;
   bin_dir = ".local/bin";
@@ -324,8 +363,40 @@ in {
     enable = true;
   };
 
-  programs.librewolf.enable = true;
-  programs.chromium.enable = true;
+  programs.librewolf = {
+    enable = true;
+    policies = {
+      ExtensionSettings =
+        firefoxExtensionSettings
+        // {
+          # Tokyo Night Dark Theme (AMO guid from the add-on API).
+          "{cebd391d-f568-473f-bb6e-698d08ec81ec}" = {
+            installation_mode = "force_installed";
+            install_url = "https://addons.mozilla.org/firefox/downloads/latest/tokyo-night-dark-theme/latest.xpi";
+          };
+        };
+      PasswordManagerEnabled = false;
+      Preferences = {
+        # Hide the bookmarks toolbar.
+        "browser.toolbars.bookmarks.visibility" = "never";
+        # Vertical tabs (Firefox 136+).
+        "sidebar.verticalTabs" = true;
+        # Turn off saved-password suggestions and autofill prompts.
+        "signon.rememberSignons" = false;
+        "signon.autofillForms" = false;
+        "signon.generation.enabled" = false;
+      };
+    };
+    # Make the Tokyo Night theme the active theme.
+    settings."extensions.activeThemeID" = "{cebd391d-f568-473f-bb6e-698d08ec81ec}";
+  };
+
+  # home-manager's programs.chromium has no policy options (no extraOpts), so Chromium
+  # policies are written system-wide in configuration.nix. Only extensions are set here.
+  programs.chromium = {
+    enable = true;
+    extensions = chromiumExtensions;
+  };
 
   programs.foot = {
     enable = true;
@@ -540,33 +611,7 @@ in {
       extraPolicies = {
         # Ask where to save each downloaded file.
         PromptForDownloadLocation = true;
-        ExtensionSettings = {
-          "uBlock0@raymondhill.net" = {
-            installation_mode = "force_installed";
-            install_url = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi";
-            default_area = "navbar";
-          };
-          "78272b6fa58f4a1abaac99321d503a20@proton.me" = {
-            installation_mode = "force_installed";
-            install_url = "https://addons.mozilla.org/firefox/downloads/latest/proton-pass/latest.xpi";
-            default_area = "navbar";
-          };
-          "addon@darkreader.org" = {
-            installation_mode = "force_installed";
-            install_url = "https://addons.mozilla.org/firefox/downloads/latest/darkreader/latest.xpi";
-            default_area = "navbar";
-          };
-          "extension@kimchi-reader.app" = {
-            installation_mode = "force_installed";
-            install_url = "https://addons.mozilla.org/firefox/downloads/latest/kimchi-reader/latest.xpi";
-            default_area = "navbar";
-          };
-          "myallychou@gmail.com" = {
-            installation_mode = "force_installed";
-            install_url = "https://addons.mozilla.org/firefox/downloads/latest/youtube-recommended-videos/latest.xpi";
-            default_area = "navbar";
-          };
-        };
+        ExtensionSettings = firefoxExtensionSettings;
         PasswordManagerEnabled = false;
       };
       extraPrefs = ''
