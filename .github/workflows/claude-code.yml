@@ -1,4 +1,4 @@
-name: Diagnose failed github action with claude code
+name: Make @claude available on comments on pull requests and issues
 on:
   issue_comment:
     types: [created]
