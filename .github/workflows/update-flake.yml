@@ -16,7 +16,7 @@ jobs:
       - name: Download repo
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.head_ref || github.ref_name }}
+          ref: main
 
       - name: Install nix
         uses: DeterminateSystems/determinate-nix-action@v3
@@ -45,6 +45,8 @@ jobs:
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v8
         with:
+          # PAT so the opened PR triggers the CodeRabbit review workflow (GITHUB_TOKEN events don't)
+          token: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
           commit-message: "chore(deps): update flake.lock"
           branch: chore/update-flake-lock
           base: main
