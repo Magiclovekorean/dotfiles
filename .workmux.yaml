@@ -12,13 +12,14 @@ windows:
       - command: 
         name: shell
 
+  - name: claude
+    panes:
+      - command: claude
+        name: claude
+
   - name: opencode
     panes:
       - command: opencode
         name: opencode
 
-  - name: claude
-    panes:
-      - command: claude
-        name: claude
 
