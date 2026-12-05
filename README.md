@@ -1,4 +1,5 @@
 # Dotfiles for NixOS+Hyprland for a keyboard-centric development and video editing workflow
+[![Test flake builds successfully](https://github.com/Magiclovekorean/dotfiles/actions/workflows/test-flake.yml/badge.svg?event=push)](https://github.com/Magiclovekorean/dotfiles/actions/workflows/test-flake.yml)
 
 
 ## Table of contents
