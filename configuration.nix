@@ -13,9 +13,14 @@
     enable = true;
     settings = {
       General = {
-        EnableNetworkConfiguration = true;  # iwd handles DHCP/DNS for WiFi
+        EnableNetworkConfiguration = true; # iwd handles DHCP/DNS for WiFi
       };
     };
+  };
+
+  hardware.graphics = {
+    enable = true;
+    enable32Bit = true;
   };
 
   # systemd-networkd for wired/Ethernet
