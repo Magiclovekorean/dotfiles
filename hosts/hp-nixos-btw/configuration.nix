@@ -36,14 +36,4 @@
       vpl-gpu-rt
     ];
   };
-
-  # Ollama: use Vulkan-enabled build with iGPU support (main branch config)
-  services.ollama = {
-    enable = true;
-    package = pkgs.ollama-vulkan;
-    environmentVariables = {
-      OLLAMA_CONTEXT_LENGTH = "16384";
-      OLLAMA_IGPU_ENABLE = "1";
-    };
-  };
 }
