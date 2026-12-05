@@ -136,6 +136,16 @@
     pipewire.jack # provides pw-jack wrapper for JACK apps
   ];
 
+  # Chromium managed policies. The NixOS module writes them to the managed-policy dirs
+  # (/etc/chromium, /etc/opt/chrome, /etc/brave); verify at chromium://policy.
+  programs.chromium = {
+    enable = true;
+    extraOpts = {
+      PasswordManagerEnabled = false;
+      BookmarkBarEnabled = false;
+    };
+  };
+
   # List services that you want to enable:
   hardware.openrazer = {
     enable = true;
