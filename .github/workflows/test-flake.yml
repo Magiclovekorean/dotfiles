@@ -2,19 +2,30 @@ name: Test flake builds successfully
 
 on:
   workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - '**.md'
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+
+# A newer commit on the same PR/branch makes the older build pointless
+concurrency:
+  group: test-flake-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   update-flake:
     runs-on: ubuntu-22.04
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
 
     steps:
+      # Default ref: the PR merge commit on pull_request, the pushed commit on push
       - name: Download repo
         uses: actions/checkout@v7
-        with:
-          ref: main
 
       - name: Install nix
         uses: DeterminateSystems/determinate-nix-action@v3
