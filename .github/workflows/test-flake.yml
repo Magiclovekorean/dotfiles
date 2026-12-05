@@ -23,7 +23,6 @@ jobs:
       contents: read
 
     steps:
-      # Default ref: the PR merge commit on pull_request, the pushed commit on push
       - name: Download repo
         uses: actions/checkout@v7
 
