@@ -12,7 +12,8 @@ jobs:
     if: >-
       ${{ github.event.workflow_run.conclusion == 'failure' &&
           github.event.workflow_run.name != 'Diagnose failed github action' &&
-          github.event.workflow_run.name != 'Make @claude available on comments on pull requests and issues' }}
+          github.event.workflow_run.name != 'Make @claude available on comments on pull requests and issues' &&
+          github.event.workflow_run.name != 'Open PR for Claude branch' }}
     runs-on: ubuntu-22.04
     permissions:
       contents: read
@@ -62,7 +63,29 @@ jobs:
           echo "Created issue: ${ISSUE_URL}"
           ISSUE_NUMBER="${ISSUE_URL##*/}"
 
+          # Quoted heredoc: nothing is expanded here except the placeholders
+          # substituted below, so backticks/$ in the prompt stay literal
+          PROMPT=$(cat <<'EOF'
+          @claude diagnose the failed GitHub Action (run @@RUN_URL@@, run id @@RUN_ID@@) and follow this procedure exactly.
+
+          1. Read the failure logs with `gh run view @@RUN_ID@@ --log-failed` and the relevant workflow files, and find the root cause.
+          2. Decide whether it can be fixed from this repository.
+
+          If it CAN be fixed here:
+          a. Make the fix on the current `claude/issue-*` branch, commit it, and run `git push -u origin HEAD`.
+          b. Do NOT open a pull request yourself. A separate workflow opens it with maintainer credentials and comments the PR link on this issue. Your job ends once the branch is pushed.
+          c. Comment on this issue naming the branch you pushed and explaining the change.
+
+          If it CANNOT be fixed here, do not open a PR. Explain clearly in a comment on this issue why it failed, what is causing it, and why it cannot be fixed from this repository.
+
+          In every case, finish with a comment on this issue explaining why the action failed and what caused it.
+          EOF
+          )
+          PROMPT="${PROMPT//@@RUN_URL@@/"${RUN_URL}"}"
+          PROMPT="${PROMPT//@@RUN_ID@@/"${RUN_ID}"}"
+          PROMPT="${PROMPT//@@ISSUE_NUMBER@@/"${ISSUE_NUMBER}"}"
+
           # The comment (not the issue body) is what triggers claude-code.yml
           GH_TOKEN="${AUTHOR_TOKEN}" gh issue comment "${ISSUE_NUMBER}" \
             --repo "${GH_REPOSITORY}" \
-            --body "@claude diagnose the failed github action (run ${RUN_URL}) and provide a diagnosis. If it can be fixed from the dotfiles repository, create a PR fixing it, in the PR, add \"closes #${ISSUE_NUMBER}\". If not, explain the issue clearly in a comment on this GH issue. In either case, provide an explanation of the failed github action (why it failed) and what is causing it."
+            --body "${PROMPT}"

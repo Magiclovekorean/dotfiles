@@ -1,0 +1,39 @@
+name: Test flake builds successfully
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - '**.md'
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+
+# A newer commit on the same PR/branch makes the older build pointless
+concurrency:
+  group: test-flake-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-flake:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+
+    steps:
+      - name: Download repo
+        uses: actions/checkout@v7
+
+      - name: Install nix
+        uses: DeterminateSystems/determinate-nix-action@v3
+
+      - name: Add cachix for hyprland
+        uses: cachix/cachix-action@v14
+        with:
+          name: hyprland
+
+      - name: Test flake
+        run: |
+          bash tests/test-flake.sh
