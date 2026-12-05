@@ -379,6 +379,16 @@ in {
     };
   };
 
+  programs.zathura = {
+    enable = true;
+    package = pkgs.zathura.override {
+      useMupdf = true;
+    };
+    options = {
+      selection-clipboard = "clipboard";
+    };
+  };
+
   programs.anki = {
     enable = true;
     style = "anki";
@@ -667,9 +677,6 @@ in {
     python3
     python3Packages.pip
 
-    (zathura.override {
-      useMupdf = true;
-    })
     jre
     tex
     system-config-printer
