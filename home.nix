@@ -25,6 +25,7 @@
         xstring
         mathdots
         cancel
+        pgfplots
       ]
   );
   # Firefox-family add-ons, shared by Zen and LibreWolf.
