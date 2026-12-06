@@ -14,6 +14,7 @@
 
 export SUDO_PROMPT="Deploying root access for %u. Password pls: "
 export EDITOR="nvim"
+export NIXPKGS_ALLOW_UNFREE=1
 export BAT_THEME="base16"
 
     if [ -d "$HOME/.local/bin" ] ;
