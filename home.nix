@@ -177,6 +177,8 @@ in {
     theme = ./home/rofi/themes/spotlight-dark.rasi;
   };
 
+  programs.uv.enable = true;
+
   home.activation = {
     # Make nautilus the handler for inode/directory, so xdg-open on a folder and
     # "open containing folder" open it instead of whatever else claims the
