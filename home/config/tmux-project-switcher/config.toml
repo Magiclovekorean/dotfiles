@@ -3,6 +3,7 @@ roots = [
     "~/Desktop",
     "~/Desktop/repos",
     "~/Desktop/boot.dev/",
+    "~/Desktop/ml/",
     { path = "~/Desktop/boot.dev/", depth = 5 },
     { path = "~/Desktop/boot.dev/python-data-structures", depth = 1 },
 ]
