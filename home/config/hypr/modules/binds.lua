@@ -9,7 +9,7 @@ local fileManager = "nautilus"
 local browser = "zen"
 local chromium = "chromium"
 local music = "spotify"
-local notion = chromium .. " --app=https://notion.so"
+local obsidian = "obsidian"
 
 -- airplane mode
 local airplane_mode = "toggle-airplane"
@@ -124,7 +124,7 @@ hl.bind(mainMod .. " + G", hl.dsp.exec_cmd(ghostty))
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(music))
-hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(notion))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(obsidian))
 
 -- rofi
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(launcher))

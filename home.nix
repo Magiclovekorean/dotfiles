@@ -643,6 +643,7 @@ in {
     wlogout
     localsend
     lmstudio
+    obsidian
     papirus-icon-theme
 
     # Hyprland is not a DE Electron recognizes; without this Cursor skips the OS keyring.
