@@ -84,6 +84,14 @@
       name = ".claude/${sub}/${name}";
       value.source = create_symlink "${claude_dir}/${sub}/${name}";
     }) (builtins.attrNames (builtins.readDir ./home/claude/${sub})));
+  # Pi (pi coding agent) loads global extensions from ~/.pi/agent/extensions.
+  # Same per-file linking as Claude, since pi keeps runtime state in ~/.pi too.
+  pi_dir = "${config.home.homeDirectory}/Desktop/repos/dotfiles/home/pi";
+  pi_extension_links =
+    builtins.listToAttrs (map (name: {
+      name = ".pi/agent/extensions/${name}";
+      value.source = create_symlink "${pi_dir}/extensions/${name}";
+    }) (builtins.attrNames (builtins.readDir ./home/pi/extensions)));
 in {
   home.username = username;
   home.homeDirectory = "/home/${username}";
@@ -316,7 +324,8 @@ in {
       executable = true;
     }) (builtins.readDir ./bin)
     // claude_links "agents"
-    // claude_links "commands";
+    // claude_links "commands"
+    // pi_extension_links;
 
   # Spotify via spicetify-nix (patched build). Hides the Home page's shelves
   # while keeping its header/filter chips. Selectors are unverified against the
