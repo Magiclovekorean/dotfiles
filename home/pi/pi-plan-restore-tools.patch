@@ -54,19 +54,42 @@
        persistState();
        updateUI(ctx);
  
-@@ -416,6 +422,7 @@
+@@ -401,8 +407,13 @@
+   // --- Restore state on session start/resume ---
+ 
+   pi.on("session_start", async (_event, ctx) => {
+-    // --plan flag
+-    if (pi.getFlag("plan") === true) {
++    // Reset per-session tool snapshot so it doesn't leak from a previous session.
++    savedTools = undefined;
++
++    // --plan flag: capture tools BEFORE entering plan mode
++    const planFlag = pi.getFlag("plan") === true;
++    if (planFlag) {
++      savedTools = pi.getActiveTools();
+       planMode = "plan";
+     }
+ 
+@@ -416,6 +427,12 @@
          if (data) {
            planMode = data.mode ?? planMode;
            steps = data.steps ?? steps;
-+          savedTools = data.tools ?? savedTools;
++          // Migrate old snapshots without tools: restore edit+write at minimum
++          if (data.tools) {
++            savedTools = data.tools;
++          } else if (planMode === "plan" && !savedTools) {
++            savedTools = [...NORMAL_MODE_TOOLS];
++          }
          }
        }
      }
-@@ -459,6 +466,7 @@
+@@ -459,6 +476,9 @@
      }
  
      if (planMode === "plan") {
-+      savedTools ??= pi.getActiveTools();
++      // If still no snapshot (e.g., fresh --plan without flag capture, or old resume),
++      // fall back to normal tools so edit/write are restored on exit.
++      savedTools ??= [...NORMAL_MODE_TOOLS];
        pi.setActiveTools(PLAN_MODE_TOOLS);
      }
      updateUI(ctx);
