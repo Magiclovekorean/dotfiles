@@ -91,28 +91,6 @@
       name = ".pi/agent/prompts/${name}";
       value.source = create_symlink "${claude_dir}/${sub}/${name}";
     }) (builtins.attrNames (builtins.readDir ./home/claude/${sub})));
-  pi_exa = pkgs.buildNpmPackage {
-    pname = "pi-exa";
-    version = "0.6.1";
-    src = pkgs.fetchzip {
-      url = "https://registry.npmjs.org/pi-exa/-/pi-exa-0.6.1.tgz";
-      hash = "sha256-TUuM9BfC5Rqt7G49czcyKp53GkZvv9ms/1+Keu+h57I=";
-    };
-    # The published tarball ships no lockfile, so the repo's package.json
-    # (runtime deps only) and lockfile are used instead.
-    postPatch = ''
-      cp ${./home/pi/pi-exa/package.json} package.json
-      cp ${./home/pi/pi-exa/package-lock.json} package-lock.json
-    '';
-    npmDepsHash = "sha256-Lbf12N1rcUqOKgqqoR8wvQPKjgcfFXOt0BYrWnf6Drg=";
-    npmFlags = ["--legacy-peer-deps"];
-    dontNpmBuild = true;
-    installPhase = ''
-      runHook preInstall
-      cp -r . $out
-      runHook postInstall
-    '';
-  };
   # Patched so plan mode saves the active tools on entry and restores them on
   # exit or execute, instead of resetting to a hardcoded set (which dropped
   # pi-exa's web tools).
@@ -371,8 +349,10 @@ in {
     enable = true;
     # Writable so pi can save its own state (model choice, `pi install`).
     mutableSettings = true;
+    # pi installs npm: sources itself on first run, and needs npm to do so.
+    extraPackages = [pkgs.nodejs];
     settings.packages = [
-      "${pi_exa}"
+      "npm:pi-exa@0.6.1"
       "${pi_plan}"
     ];
   };
