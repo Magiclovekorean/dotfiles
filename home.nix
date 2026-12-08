@@ -84,6 +84,53 @@
       name = ".claude/${sub}/${name}";
       value.source = create_symlink "${claude_dir}/${sub}/${name}";
     }) (builtins.attrNames (builtins.readDir ./home/claude/${sub})));
+  # pi has no native agents, so the Claude agents and commands are reused as
+  # prompt templates (/code-qa, /autocommit, ...).
+  pi_prompt_links = sub:
+    builtins.listToAttrs (map (name: {
+      name = ".pi/agent/prompts/${name}";
+      value.source = create_symlink "${claude_dir}/${sub}/${name}";
+    }) (builtins.attrNames (builtins.readDir ./home/claude/${sub})));
+  pi_exa = pkgs.buildNpmPackage {
+    pname = "pi-exa";
+    version = "0.6.1";
+    src = pkgs.fetchzip {
+      url = "https://registry.npmjs.org/pi-exa/-/pi-exa-0.6.1.tgz";
+      hash = "sha256-TUuM9BfC5Rqt7G49czcyKp53GkZvv9ms/1+Keu+h57I=";
+    };
+    # The published tarball ships no lockfile, so the repo's package.json
+    # (runtime deps only) and lockfile are used instead.
+    postPatch = ''
+      cp ${./home/pi/pi-exa/package.json} package.json
+      cp ${./home/pi/pi-exa/package-lock.json} package-lock.json
+    '';
+    npmDepsHash = "sha256-Lbf12N1rcUqOKgqqoR8wvQPKjgcfFXOt0BYrWnf6Drg=";
+    npmFlags = ["--legacy-peer-deps"];
+    dontNpmBuild = true;
+    installPhase = ''
+      runHook preInstall
+      cp -r . $out
+      runHook postInstall
+    '';
+  };
+  # Patched so plan mode saves the active tools on entry and restores them on
+  # exit or execute, instead of resetting to a hardcoded set (which dropped
+  # pi-exa's web tools).
+  pi_plan = pkgs.stdenvNoCC.mkDerivation {
+    pname = "pi-plan";
+    version = "0.2.0";
+    src = pkgs.fetchzip {
+      url = "https://registry.npmjs.org/pi-plan/-/pi-plan-0.2.0.tgz";
+      hash = "sha256-qHeFbfu1KKQ2B6qKZ8hn25Q9t7osCrbj3H2RRy8OF/g=";
+    };
+    patches = [./home/pi/pi-plan-restore-tools.patch];
+    dontBuild = true;
+    installPhase = ''
+      runHook preInstall
+      cp -r . $out
+      runHook postInstall
+    '';
+  };
 in {
   home.username = username;
   home.homeDirectory = "/home/${username}";
@@ -316,7 +363,19 @@ in {
       executable = true;
     }) (builtins.readDir ./bin)
     // claude_links "agents"
-    // claude_links "commands";
+    // claude_links "commands"
+    // pi_prompt_links "agents"
+    // pi_prompt_links "commands";
+
+  programs.pi-coding-agent = {
+    enable = true;
+    # Writable so pi can save its own state (model choice, `pi install`).
+    mutableSettings = true;
+    settings.packages = [
+      "${pi_exa}"
+      "${pi_plan}"
+    ];
+  };
 
   # Spotify via spicetify-nix (patched build). Hides the Home page's shelves
   # while keeping its header/filter chips. Selectors are unverified against the

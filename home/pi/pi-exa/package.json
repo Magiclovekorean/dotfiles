@@ -1,0 +1,43 @@
+{
+  "name": "pi-exa",
+  "version": "0.6.1",
+  "description": "Web search, deep research and fetch content tools for Pi Agent, powered by Exa.",
+  "author": "junnjiee",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/junnjiee/pi-exa.git"
+  },
+  "bugs": {
+    "url": "https://github.com/junnjiee/pi-exa/issues"
+  },
+  "homepage": "https://github.com/junnjiee/pi-exa#readme",
+  "type": "module",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "pi-exa",
+    "web-search",
+    "deep-search",
+    "neural-search",
+    "exa"
+  ],
+  "files": [
+    "src"
+  ],
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ]
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "exa-js": "^2.12.1"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": ">=0.80.8",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  }
+}
