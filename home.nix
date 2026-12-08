@@ -91,9 +91,8 @@
       name = ".pi/agent/prompts/${name}";
       value.source = create_symlink "${claude_dir}/${sub}/${name}";
     }) (builtins.attrNames (builtins.readDir ./home/claude/${sub})));
-  # Patched so plan mode saves the active tools on entry and restores them on
-  # exit or execute, instead of resetting to a hardcoded set (which dropped
-  # pi-exa's web tools).
+  # Patched so plan mode keeps pi-exa's web tools (it resets the active tools to
+  # a hardcoded list otherwise).
   pi_plan = pkgs.stdenvNoCC.mkDerivation {
     pname = "pi-plan";
     version = "0.2.0";
@@ -101,7 +100,7 @@
       url = "https://registry.npmjs.org/pi-plan/-/pi-plan-0.2.0.tgz";
       hash = "sha256-qHeFbfu1KKQ2B6qKZ8hn25Q9t7osCrbj3H2RRy8OF/g=";
     };
-    patches = [./home/pi/pi-plan-restore-tools.patch];
+    patches = [./home/pi/pi-plan-exa-tools.patch];
     dontBuild = true;
     installPhase = ''
       runHook preInstall
