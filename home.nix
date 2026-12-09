@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   username,
   gitName,
@@ -85,14 +86,21 @@
       value.source = create_symlink "${claude_dir}/${sub}/${name}";
     }) (builtins.attrNames (builtins.readDir ./home/claude/${sub})));
   # pi has no native agents, so the Claude agents and commands are reused as
-  # prompt templates (/code-qa, /autocommit, ...).
+  # prompt templates (/code-qa, /autocommit, ...). pi only substitutes
+  # $ARGUMENTS where a template names it, so files without it get a generated
+  # copy that appends the request; the Claude originals stay unchanged.
   pi_prompt_links = sub:
-    builtins.listToAttrs (map (name: {
+    builtins.listToAttrs (map (name: let
+      text = builtins.readFile ./home/claude/${sub}/${name};
+    in {
       name = ".pi/agent/prompts/${name}";
-      value.source = create_symlink "${claude_dir}/${sub}/${name}";
+      value.source =
+        if lib.hasInfix "$ARGUMENTS" text
+        then create_symlink "${claude_dir}/${sub}/${name}"
+        else pkgs.writeText name (text + "\n\n## Request\n\n$ARGUMENTS\n");
     }) (builtins.attrNames (builtins.readDir ./home/claude/${sub})));
   # Patched so plan mode keeps pi-exa's web tools (it resets the active tools to
-  # a hardcoded list otherwise).
+  # a hardcoded list otherwise). Installed at a stable path (see pi_plan_path).
   pi_plan = pkgs.stdenvNoCC.mkDerivation {
     pname = "pi-plan";
     version = "0.2.0";
@@ -108,6 +116,10 @@
       runHook postInstall
     '';
   };
+  # mutableSettings matches local packages by their full path, so a store path
+  # that changes on every patch edit would pile up in settings.json and load
+  # pi-plan twice. A stable path is replaced in place instead.
+  pi_plan_path = ".pi/agent/packages/pi-plan";
 in {
   home.username = username;
   home.homeDirectory = "/home/${username}";
@@ -342,7 +354,8 @@ in {
     // claude_links "agents"
     // claude_links "commands"
     // pi_prompt_links "agents"
-    // pi_prompt_links "commands";
+    // pi_prompt_links "commands"
+    // {"${pi_plan_path}".source = pi_plan;};
 
   programs.pi-coding-agent = {
     enable = true;
@@ -352,9 +365,27 @@ in {
     extraPackages = [pkgs.nodejs];
     settings.packages = [
       "npm:pi-exa@0.6.1"
-      "${pi_plan}"
+      "${config.home.homeDirectory}/${pi_plan_path}"
     ];
   };
+
+  # Drops pi-plan store paths written by earlier generations. mutableSettings
+  # never removes entries it no longer declares, so they would otherwise load
+  # alongside the stable path. Stop pi before activation, as the module asks.
+  home.activation.piPlanStaleSettings = lib.hm.dag.entryBefore ["piCodingAgentMutableSettings"] ''
+    settings="${config.programs.pi-coding-agent.configDir}/settings.json"
+    if [ -f "$settings" ]; then
+      tmp="$settings.tmp"
+      if ${pkgs.jq}/bin/jq '
+        if (.packages | type) == "array" then
+          .packages |= map(select(((if type == "object" then .source else . end) | tostring) | test("^/nix/store/[^/]+-pi-plan-") | not))
+        else . end' "$settings" > "$tmp"; then
+        chmod 600 "$tmp" && mv "$tmp" "$settings"
+      else
+        rm -f "$tmp"
+      fi
+    fi
+  '';
 
   # Spotify via spicetify-nix (patched build). Hides the Home page's shelves
   # while keeping its header/filter chips. Selectors are unverified against the
