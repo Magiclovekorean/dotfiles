@@ -345,6 +345,7 @@ in {
     extraPackages = [pkgs.nodejs];
     settings.packages = [
       "npm:pi-exa@0.6.1"
+      "npm:pi-lmstudio@1.5.0"
       "npm:pi-plan@0.2.0"
     ];
   };
