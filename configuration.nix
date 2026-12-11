@@ -89,6 +89,15 @@
   # Unlock gnome-keyring with the login password (ly does not do this by default).
   security.pam.services.ly.enableGnomeKeyring = true;
 
+  # nix-ld: lets dynamically linked non-Nix binaries (e.g. uv-managed Python wheels)
+  # find system libraries such as libstdc++.so.6.
+  programs.nix-ld = {
+    enable = true;
+    libraries = with pkgs; [
+      stdenv.cc.cc.lib # provides libstdc++.so.6
+    ];
+  };
+
   programs.hyprland = {
     enable = true;
     xwayland.enable = true;
