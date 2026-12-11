@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   username,
   gitName,
@@ -71,6 +72,7 @@
   create_symlink = path: config.lib.file.mkOutOfStoreSymlink path;
   bin_dir = ".local/bin";
   claude_dir = "${config.home.homeDirectory}/Desktop/repos/dotfiles/home/claude";
+  dotfiles_root = "${config.home.homeDirectory}/Desktop/repos/dotfiles";
   better_claude = pkgs.fetchFromGitHub {
     owner = "midudev";
     repo = "better-claude";
@@ -83,6 +85,20 @@
     builtins.listToAttrs (map (name: {
       name = ".claude/${sub}/${name}";
       value.source = create_symlink "${claude_dir}/${sub}/${name}";
+    }) (builtins.attrNames (builtins.readDir ./home/claude/${sub})));
+  # pi has no native agents, so the Claude agents and commands are reused as
+  # prompt templates (/code-qa, /autocommit, ...). pi only substitutes
+  # $ARGUMENTS where a template names it, so files without it get a generated
+  # copy that appends the request; the Claude originals stay unchanged.
+  pi_prompt_links = sub:
+    builtins.listToAttrs (map (name: let
+      text = builtins.readFile ./home/claude/${sub}/${name};
+    in {
+      name = ".pi/agent/prompts/${name}";
+      value.source =
+        if lib.hasInfix "$ARGUMENTS" text
+        then create_symlink "${claude_dir}/${sub}/${name}"
+        else pkgs.writeText name (text + "\n\n## Request\n\n$ARGUMENTS\n");
     }) (builtins.attrNames (builtins.readDir ./home/claude/${sub})));
 in {
   home.username = username;
@@ -316,7 +332,22 @@ in {
       executable = true;
     }) (builtins.readDir ./bin)
     // claude_links "agents"
-    // claude_links "commands";
+    // claude_links "commands"
+    // pi_prompt_links "agents"
+    // pi_prompt_links "commands"
+    // {".pi/agent/extensions/exa-always-on.ts".source = create_symlink "${dotfiles_root}/home/pi/extensions/exa-always-on.ts";};
+
+  programs.pi-coding-agent = {
+    enable = true;
+    # Writable so pi can save its own state (model choice, `pi install`).
+    mutableSettings = true;
+    # pi installs npm: sources itself on first run, and needs npm to do so.
+    extraPackages = [pkgs.nodejs];
+    settings.packages = [
+      "npm:pi-exa@0.6.1"
+      "npm:pi-plan@0.2.0"
+    ];
+  };
 
   # Spotify via spicetify-nix (patched build). Hides the Home page's shelves
   # while keeping its header/filter chips. Selectors are unverified against the
