@@ -1,89 +1,46 @@
 # AGENTS.md
 
-NixOS dotfiles repo (flake). `flake.nix` **auto-discovers hosts**: every directory under `hosts/` becomes a `nixosConfiguration` (built via `genAttrs` over `readDir`). No flake edit needed to add a host. Current hosts: `hp-nixos-btw` (this machine, per `~/.hostname`), `hp-red-laptop`, plus the non-buildable `example` template. `README.md` is the (stale-ish) install guide; trust `flake.nix` and `configuration.nix`.
+NixOS dotfiles flake (single `x86_64-linux` system per host, home-manager as a NixOS module). `CLAUDE.md` just includes this file. `README.md` is a stale-ish install guide; trust `flake.nix`, `configuration.nix`, `home.nix`.
 
 ## Structure
 
-- Each `hosts/<host>/configuration.nix` holds host-only settings (imports its own `hardware-configuration.nix`); shared system options live in `configuration.nix`; home-manager config (`user <username>`) in `home.nix`. Each host also carries a `hosts/<host>/username` text file (placeholder `<USERNAME>` in `hosts/example`) that `flake.nix` reads and threads into `configuration.nix`/`home.nix` as `username`; `home-manager.users.${username}` follows from it.
-- `home.nix` auto-maps whole directories:
-  - `home/config/*` → `~/.config/*` via out-of-store symlinks (`config.lib.file.mkOutOfStoreSymlink`) — add a config by dropping a dir under `home/config/<name>`, no manual entry.
-  - `home/claude/{agents,commands}/*` → `~/.claude/{agents,commands}/*` — linked per file, not per directory, because Claude Code keeps runtime state in `~/.claude`.
-  - `bin/*` → `~/.local/bin/*` (executable).
-- Symlinks are **absolute pointers into `~/Desktop/repos/dotfiles/home/{config,claude}`** — the repo must stay at that path or the links break.
-- NOT auto-linked, edited in place: `home/.zshrc` and `home/.tmux.conf` are inlined into `home.nix` via `builtins.readFile`; `home/rofi/*` is referenced directly.
-- `home/config/opencode` is **opencode's own global config** (agents/, commands/, plugin deps) symlinked to `~/.config/opencode`, not an app dotdir.
+- `flake.nix` **auto-discovers hosts**: every dir under `hosts/` except `example` becomes a `nixosConfiguration`. No flake edit needed to add a host. Current hosts: `hp-nixos-btw` (this machine, per `~/.hostname`), `hp-red-laptop`.
+- Module order per host: `hosts/<host>/configuration.nix` (host-only: bootloader, hostname, hardware) → shared `configuration.nix` (system) → `home.nix` (home-manager, `users.${username}`).
+- Per-host identity files `hosts/<host>/{username,git-name,git-email}` are read (trimmed) by `flake.nix` and passed as `username`/`gitName`/`gitEmail` via `specialArgs` and `extraSpecialArgs`. Username is `magictt` on real hosts.
+- Flake inputs reach modules via args, not overlays: `hyprland` is in `specialArgs` only (not available in `home.nix`); `zen-browser`, `tmux-project-switcher`, `workmux` go to both; `spicetify-nix` is a home-manager `sharedModule`. `workmux` is overridden in `flake.nix` with `doCheck = false` (flaky upstream test) — keep that.
+- `home.nix` auto-maps whole directories (no manual entries):
+  - `home/config/<name>` → `~/.config/<name>` as **out-of-store symlinks** (edits apply live, no rebuild needed for content changes; adding a new dir needs a rebuild).
+  - `home/claude/{agents,commands}/*` → `~/.claude/{agents,commands}/*` per file (Claude keeps runtime state in `~/.claude`), and also → `~/.pi/agent/prompts/*` for the pi agent (files without `$ARGUMENTS` get a generated copy with a `## Request` section appended).
+  - `bin/*` → `~/.local/bin/*` (copied into the store, executable — rebuild to pick up changes).
+- Symlinks point at absolute `~/Desktop/repos/dotfiles/...`; the repo must stay at that path.
+- Not auto-linked: `home/.zshrc` and `home/.tmux.conf` are inlined via `builtins.readFile`; `home/rofi/*` is referenced directly; `home/pi/extensions/exa-always-on.ts` has an explicit link.
+- `home/config/opencode` is opencode's **global** config (`~/.config/opencode`), not repo-local config.
+- `.claude/skills` is a symlink to `.agents/skills` (vendored skills, tracked in `skills-lock.json`).
 
-## Build / switch
+## Build / verify
 
-```bash
-sudo nixos-rebuild switch --flake .#hp-nixos-btw   # or .#hp-red-laptop
-```
-
-- The zsh aliases `nrs` / `nix-upgrade` (in `home/.zshrc`) instead resolve the host from `~/.hostname`: `nixos-rebuild switch --flake $HOME/Desktop/repos/dotfiles#$(< $HOME/.hostname)`. Prefer those aliases; the hostname is not committed anywhere else.
-- No CI or test suite. The only verification is a full build: `sudo nixos-rebuild build --flake .#<host>` (builds without switching). It's slow — don't run it casually.
-- `hosts/example/` is the install template copied by `autoSetup.sh` — it imports a missing `hardware-configuration.nix`, so it is **not a buildable host** (never run a build for it).
-- Inputs pinned in `flake.lock`: `nixpkgs` (nixos-unstable), `home-manager`, `zen-browser` (via `specialArgs`/`extraSpecialArgs`), and `hyprland` (`github:hyprwm/Hyprland`, passed through `specialArgs` only, not `home-manager.extraSpecialArgs`, so it is not available in `home.nix`; `configuration.nix` sets `programs.hyprland.package` from it). `home-manager` uses `useGlobalPkgs`/`useUserPackages`, `overwriteBackup = true`, `backupFileExtension = "backup"`.
-- Formatters: Nix → `alejandra`, Lua → `stylua` (both in `home.packages`).
-
-## Install flow
-
-- `autoSetup.sh` (driven from the NixOS ISO): copies `hosts/example` → `hosts/<hostname>`, generates `hardware-configuration.nix` from `/mnt`, writes hostname+username into the target home (`~/.hostname`, `~/.username`), substitutes the `<USERNAME>` placeholder in the new host's `username` file and the `<GITNAME>`/`<GITEMAIL>` placeholders in its `git-name`/`git-email` files (committed via `git add .` so the flake sees them), then runs `nixos-install --flake .#<hostname>` and sets the user password (use `nixos-generate-config --root /mnt`).
-- Known bug: an "Enter username" prompt previously echoed `$username` into `~/.hostname`, overwriting the hostname the `nrs` alias depends on (fixed: it now writes `~/.username`). If `~/.hostname` stops matching a `hosts/` dir, rebuild aliases break.
+- Rebuild current host: `nrs` (script in `bin/nrs`, reads `~/.hostname`, runs `sudo nixos-rebuild switch --flake ~/Desktop/repos/dotfiles#<host>`). `nix-upgrade` (zsh alias) = `nix flake update` + switch.
+- Explicit: `sudo nixos-rebuild switch --flake .#hp-nixos-btw`.
+- CI (`.github/workflows/test-flake.yml`, on PRs/pushes to main, skips `**.md`-only changes) runs `bash tests/test-flake.sh` = `nix flake check` then `nix build .#nixosConfigurations.<host>.config.system.build.toplevel` for every non-example host. Run that locally for full verification; it's slow — don't run casually. Single host without sudo: `nix build --no-link .#nixosConfigurations.hp-nixos-btw.config.system.build.toplevel`.
+- `update-flake.yml` weekly bumps `flake.lock`, tests, and opens a PR on `chore/update-flake-lock`.
+- Formatters: Nix → `alejandra`, Lua → `stylua`. Commits use conventional style (`feat(scope):`, `chore(...)`, `docs(...)`).
 
 ## Gotchas
 
-- Two branches exist: `main` holds the current NixOS flake setup; `origin/arch` keeps the pre-migration Arch + `stow` dotfiles (they diverged at `e1be3c8`). `arch` is legacy/reference only — make changes on `main`.
-- `sudo` NOPASSWD applies only to `/home/magictt/.local/bin/toggle-airplane` — don't extend without justification.
-- Username and git identity are per-host (`hosts/<host>/username`, `git-name`, `git-email`; username is `magictt` everywhere except `example`, git identity is Martí Forn / magiclovekorean@gmail.com). `flake.nix` reads all three and threads them via `specialArgs`/`extraSpecialArgs`. The nvim config namespace (`magictt.core`) is unrelated to the account. Runtime files use `$HOME` (`.zshrc`, `.tmux.conf`, waybar on-click) so they stay username-agnostic.
-- `home/config/hypr` uses `hyprland.lua` (+ hyprlock/hypridle confs), not `hyprland.conf`.
-- `tmp/` is gitignored — safe scratch space.
-- `home.nix` pins rev+hash for several `fetchFromGitHub` / Cargo deps (waybar, zscroll, nmrs-gui, ohmyzsh `sudo` plugin, `better-claude` marketplace for the Claude Code context-meter/time-machine plugins via `programs.claude-code.marketplaces`); bump the lock-style hashes when upgrading.
-- Working tree may have uncommitted changes; check `git status` before assuming what's committed.
-- Hyprland must come from its own flake, not nixpkgs. The `hyprland` input must **not** `follows` the root `nixpkgs`: `hyprland.cachix.org` is built against Hyprland's pinned nixpkgs, so following ours makes the cache miss and Hyprland compiles from source again. Keep the `hyprland.cachix.org` substituter and key in `configuration.nix`; removing it has the same effect.
+- **Flake only sees git-tracked files.** New files (hosts, `home/config/<dir>`, `bin/*`) must be `git add`ed before a build or they are invisible/"does not exist". Don't gitignore whole dirs under `home/config` (breaks the `readDir` mapping); ignore specific files instead (see `.gitignore` for anki/opencode secrets).
+- Never commit `home/config/opencode/service.json` or `home/config/anki/sync-{username,key}` (secrets, gitignored).
+- `hosts/example` is the install template: placeholders `changeme` (username), `changeme-host` (hostname), `<GITNAME>`/`<GITEMAIL>`; its `hardware-configuration.nix` import is optional via `pathExists`. Never build it. `autoSetup.sh` (run from the NixOS ISO) copies it to `hosts/<hostname>`, `sed`s the placeholders, copies hardware config from `/mnt`, writes `~/.hostname` and `~/.username`, then `nixos-install --flake`.
+- If `~/.hostname` stops matching a `hosts/` dir, `nrs`/`nix-upgrade` break.
+- Hyprland must come from its own flake input, which must **not** `follows` root `nixpkgs` (breaks the `hyprland.cachix.org` cache → compiles from source). Keep that substituter + key in `configuration.nix` (CI also uses the cachix action).
+- `home.nix` pins rev+hash for several `fetchFromGitHub` sources (e.g. `better-claude` marketplace for Claude Code plugins, ohmyzsh plugin); update the hash when bumping the rev.
+- `sudo` NOPASSWD is only for `~/.local/bin/toggle-airplane` — don't extend without justification.
+- Runtime files (`.zshrc`, `.tmux.conf`, waybar on-click) use `$HOME`, not a hardcoded username.
+- `home/config/hypr` uses `hyprland.lua` (not `hyprland.conf`). The nvim namespace `magictt.core` is unrelated to the account name.
+- Branches: work on `main`; `origin/arch` is legacy Arch + `stow` dotfiles, reference only.
+- `tmp/` is gitignored scratch space. Working tree may have uncommitted changes — check `git status`.
 
-## Commands
+## Where things go
 
-```bash
-# Rebuild current host (reads ~/.hostname)
-nrs                          # alias: sudo nixos-rebuild switch --flake .#$(< ~/.hostname)
-nix-upgrade                  # alias: nix flake update + rebuild
-
-# Explicit host rebuild
-sudo nixos-rebuild switch --flake .#hp-nixos-btw
-sudo nixos-rebuild switch --flake .#hp-red-laptop
-
-# Build only (no switch) — slow, use for verification
-sudo nixos-rebuild build --flake .#hp-nixos-btw
-
-# Flake maintenance
-nix flake update              # Update all inputs
-nix flake update nixpkgs      # Update only nixpkgs
-nix flake check               # Validate flake outputs
-nix flake update --dry-run    # Show what would change
-
-# Formatting
-alejandra .                   # Nix formatter
-stylua .                      # Lua formatter
-```
-
-## Common Tasks
-
-| Task | Command |
-|------|---------|
-| Add new host | `cp -r hosts/example hosts/<newhost>` then edit files |
-| Add new ~/.config dir | `mkdir -p home/config/<name>` (auto-linked) |
-| Add Claude agent/command | Add file to `home/claude/agents/` or `home/claude/commands/` |
-| Add bin script | Add executable to `bin/` |
-| Update flake inputs | `nix flake update` then rebuild |
-| Check for errors before rebuild | `nix flake check && nixos-rebuild build --flake .#hp-nixos-btw` |
-
-## File Locations for Common Edits
-
-- **System packages/services:** `configuration.nix`
-- **User packages/dotfiles:** `home.nix`
-- **Host-specific hardware:** `hosts/<host>/hardware-configuration.nix`
-- **Host-specific system config:** `hosts/<host>/configuration.nix`
-- **Waybar:** `home/config/waybar/config.jsonc`
-- **Hyprland:** `home/config/hypr/hyprland.lua`
-- **Zsh:** `home/.zshrc` (inlined into home.nix)
-- **Tmux:** `home/.tmux.conf` (inlined into home.nix)
+- System packages/services: `configuration.nix`; user packages/dotfiles: `home.nix`.
+- Host hardware/boot: `hosts/<host>/`.
+- Waybar: `home/config/waybar/config.jsonc`; Hyprland: `home/config/hypr/hyprland.lua`.
