@@ -104,8 +104,6 @@
     package = hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
   };
 
-  services.desktopManager.plasma6.enable = true;
-
   services.pipewire = {
     enable = true;
 
