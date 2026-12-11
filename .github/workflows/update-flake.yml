@@ -37,7 +37,6 @@ jobs:
         id: cpr
         uses: peter-evans/create-pull-request@v8
         with:
-          # PAT so the opened PR triggers the CodeRabbit review workflow (GITHUB_TOKEN events don't)
           token: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
           commit-message: "chore(deps): update flake.lock"
           branch: chore/update-flake-lock
@@ -52,11 +51,3 @@ jobs:
             automated pr
             flake.lock update
 
-      # Ask CodeRabbit directly; the pull_request_target trigger workflow doesn't start
-      - name: Request CodeRabbit review
-        if: steps.cpr.outputs.pull-request-number != ''
-        env:
-          GH_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
-          PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
-        run: |
-          gh pr comment "${PR_NUMBER}" --repo "${{ github.repository }}" --body "@coderabbitai review"
