@@ -9,6 +9,7 @@
   tmux-project-switcher,
   spicetify-nix,
   workmux,
+  strata,
   ...
 }: let
   tex = pkgs.texliveMedium.withPackages (
@@ -606,6 +607,7 @@ in {
     gimp
 
     tmux-project-switcher.packages.${pkgs.stdenv.hostPlatform.system}.default
+    strata.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     pipewire.jack # provides pw-jack wrapper for JACK apps on PipeWire
 

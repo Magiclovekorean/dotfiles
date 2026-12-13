@@ -34,6 +34,11 @@
       url = "github:raine/workmux";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    strata = {
+      url = "github:Magiclovekorean/strata-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {
@@ -45,6 +50,7 @@
     tmux-project-switcher,
     spicetify-nix,
     workmux,
+    strata,
     ...
   }: let
     lib = nixpkgs.lib;
@@ -74,7 +80,7 @@
         system = "x86_64-linux";
 
         specialArgs = {
-          inherit zen-browser hyprland tmux-project-switcher workmuxNoTests;
+          inherit zen-browser hyprland tmux-project-switcher workmuxNoTests strata;
           workmux = workmuxNoTests;
           inherit username gitName gitEmail;
         };
@@ -95,7 +101,7 @@
               ];
 
               extraSpecialArgs = {
-                inherit zen-browser tmux-project-switcher spicetify-nix workmuxNoTests;
+                inherit zen-browser tmux-project-switcher spicetify-nix workmuxNoTests strata;
                 workmux = workmuxNoTests;
                 inherit username gitName gitEmail;
               };
