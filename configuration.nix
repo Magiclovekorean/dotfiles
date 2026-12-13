@@ -97,6 +97,7 @@
       stdenv.cc.cc.lib # provides libstdc++.so.6
       level-zero # libze_loader.so.1 for Strata's Intel (SYCL) engine, run outside an FHS sandbox
       intel-compute-runtime # libze_intel_gpu.so.1, the driver the Level Zero loader dlopens
+      ocl-icd # libOpenCL.so.1, the OpenCL ICD loader the Strata engine links against
     ];
   };
 
