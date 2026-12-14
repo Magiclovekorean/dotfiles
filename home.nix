@@ -736,7 +736,6 @@ in {
         cp completion/_zscroll $out/share/zsh/site-functions/_zscroll
       '';
     })
-    impala
 
     qt5.qtwayland
     qt6.qtwayland

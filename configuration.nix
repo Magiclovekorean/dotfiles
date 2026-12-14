@@ -151,6 +151,7 @@
     vim
     wget
     pipewire.jack # provides pw-jack wrapper for JACK apps
+    impala
   ];
 
   # Chromium managed policies. The NixOS module writes them to the managed-policy dirs
