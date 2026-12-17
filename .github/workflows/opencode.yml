@@ -9,6 +9,11 @@ on:
 
 jobs:
   opencode-response:
+    if: >-
+      (github.event_name == 'pull_request_review' &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.review.author_association)) ||
+      (github.event_name != 'pull_request_review' &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-22.04
     permissions:
       contents: write
@@ -40,5 +45,13 @@ jobs:
           # Use the built-in workflow token so no OpenCode GitHub App / OIDC is needed
           use-github-token: 'true'
 
+          # v1 runtime keeps GH_TOKEN/GITHUB_TOKEN available to the agent's shell
+          # so gh commands (run view, issue comment) authenticate properly.
+          runtime: 'v1'
+
           # Respond to @opencode and @oc mentions
           mentions: "@opencode,@oc"
+
+          # For pull_request_review events the mention lives in review.body,
+          # not comment.body. Fall back to comment.body for other events.
+          prompt: ${{ github.event.review.body || github.event.comment.body }}
