@@ -31,12 +31,12 @@ jobs:
             exit 1
           fi
 
-          git fetch --no-tags origin '+refs/heads/opencode/issue-*:refs/remotes/origin/opencode/issue-*'
+          git fetch --no-tags origin '+refs/heads/opencode/issue*:refs/remotes/origin/opencode/issue*'
 
-          for remote_ref in $(git for-each-ref --format='%(refname:short)' 'refs/remotes/origin/opencode/issue-*'); do
+          for remote_ref in $(git for-each-ref --format='%(refname:short)' 'refs/remotes/origin/opencode/issue*'); do
             branch="${remote_ref#origin/}"
 
-            issue=$(printf '%s\n' "${branch}" | sed -n 's#^opencode/issue-\([0-9]\+\)-.*#\1#p')
+            issue=$(printf '%s\n' "${branch}" | sed -n 's#^opencode/issue-\?\([0-9]\+\)-.*#\1#p')
             if [ -z "${issue}" ]; then
               echo "Skipping ${branch}: no issue number in branch name"
               continue
