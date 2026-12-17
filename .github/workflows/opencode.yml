@@ -4,16 +4,13 @@ on:
     types: [created]
   pull_request_review_comment:
     types: [created]
-  pull_request_review:
-    types: [submitted]
 
 jobs:
   opencode-response:
     if: >-
-      (github.event_name == 'pull_request_review' &&
-        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.review.author_association)) ||
-      (github.event_name != 'pull_request_review' &&
-        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+      (contains(github.event.comment.body, '@opencode') ||
+       contains(github.event.comment.body, '@oc'))
     runs-on: ubuntu-22.04
     permissions:
       contents: write
@@ -52,6 +49,6 @@ jobs:
           # Respond to @opencode and @oc mentions
           mentions: "@opencode,@oc"
 
-          # For pull_request_review events the mention lives in review.body,
-          # not comment.body. Fall back to comment.body for other events.
-          prompt: ${{ github.event.review.body || github.event.comment.body }}
+          # Use the triggering comment body as the prompt; only comments
+          # containing @opencode or @oc from collaborators reach this job.
+          prompt: ${{ github.event.comment.body }}
