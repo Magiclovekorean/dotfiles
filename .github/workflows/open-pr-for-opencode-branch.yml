@@ -48,9 +48,18 @@ jobs:
               continue
             fi
 
-            open=$(gh pr list --repo "${GH_REPOSITORY}" --head "${branch}" --state open --json number --jq 'length')
-            if [ "${open}" -gt 0 ]; then
-              echo "PR already open for ${branch}"
+            pr_json=$(gh pr list --repo "${GH_REPOSITORY}" --head "${branch}" --state open --json number,url --jq '.[0]')
+            if [ -n "${pr_json}" ] && [ "${pr_json}" != "null" ]; then
+              # PR already exists; check if CodeRabbit review was already triggered
+              pr_number=$(printf '%s' "${pr_json}" | jq -r '.number')
+              pr_url=$(printf '%s' "${pr_json}" | jq -r '.url')
+              review_comment=$(gh api "repos/${GH_REPOSITORY}/issues/${pr_number}/comments" --jq '.[] | select(.body | contains("@coderabbitai review")) | .id' 2>/dev/null | head -1)
+              if [ -z "${review_comment}" ]; then
+                echo "PR #${pr_number} exists but missing CodeRabbit review trigger; adding..."
+                gh pr comment "${pr_number}" --repo "${GH_REPOSITORY}" --body "@coderabbitai review"
+              else
+                echo "PR #${pr_number} already has CodeRabbit review trigger"
+              fi
               continue
             fi
 
