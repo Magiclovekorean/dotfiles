@@ -674,6 +674,7 @@ in {
       '';
     })
     opencode
+    opencode-desktop
     wlogout
     localsend
     lmstudio
