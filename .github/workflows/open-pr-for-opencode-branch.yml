@@ -8,6 +8,11 @@ on:
     workflows: ["Make @opencode available on comments on pull requests and issues"]
     types: [completed]
 
+# Every run scans the same branches and may post a review trigger.
+concurrency:
+  group: open-pr-for-opencode-branch
+  cancel-in-progress: false
+
 jobs:
   open-pr:
     runs-on: ubuntu-22.04
@@ -53,8 +58,9 @@ jobs:
               # PR already exists; check if CodeRabbit review was already triggered
               pr_number=$(printf '%s' "${pr_json}" | jq -r '.number')
               pr_url=$(printf '%s' "${pr_json}" | jq -r '.url')
-              review_comment=$(gh api "repos/${GH_REPOSITORY}/issues/${pr_number}/comments" --jq '.[] | select(.body | contains("@coderabbitai review")) | .id' 2>/dev/null | head -1)
-              if [ -z "${review_comment}" ]; then
+              comments=$(gh api --paginate "repos/${GH_REPOSITORY}/issues/${pr_number}/comments") || exit $?
+              has_review_comment=$(jq -s 'any(.[][]; .body | contains("@coderabbitai review"))' <<< "${comments}") || exit $?
+              if [ "${has_review_comment}" = false ]; then
                 echo "PR #${pr_number} exists but missing CodeRabbit review trigger; adding..."
                 gh pr comment "${pr_number}" --repo "${GH_REPOSITORY}" --body "@coderabbitai review"
               else
