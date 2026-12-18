@@ -10,6 +10,7 @@
   spicetify-nix,
   workmux,
   strata,
+  hex,
   ...
 }: let
   tex = pkgs.texliveMedium.withPackages (
@@ -648,6 +649,7 @@ in {
     btop
     htop
     fastfetch
+    hex.packages.${pkgs.stdenv.hostPlatform.system}.default
     gh
     hyprshutdown
     batsignal

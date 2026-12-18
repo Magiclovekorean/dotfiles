@@ -35,6 +35,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    hex = {
+      url = "github:anomalyco/hex";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     strata = {
       url = "github:Magiclovekorean/strata-flake";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -51,6 +56,7 @@
     spicetify-nix,
     workmux,
     strata,
+    hex,
     ...
   }: let
     lib = nixpkgs.lib;
@@ -80,7 +86,7 @@
         system = "x86_64-linux";
 
         specialArgs = {
-          inherit zen-browser hyprland tmux-project-switcher workmuxNoTests strata;
+          inherit zen-browser hyprland tmux-project-switcher workmuxNoTests strata hex;
           workmux = workmuxNoTests;
           inherit username gitName gitEmail;
         };
@@ -101,7 +107,7 @@
               ];
 
               extraSpecialArgs = {
-                inherit zen-browser tmux-project-switcher spicetify-nix workmuxNoTests strata;
+                inherit zen-browser tmux-project-switcher spicetify-nix workmuxNoTests strata hex;
                 workmux = workmuxNoTests;
                 inherit username gitName gitEmail;
               };
