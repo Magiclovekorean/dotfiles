@@ -10,6 +10,11 @@
           "--browserUrl",
           "http://127.0.0.1:9222"
         ]
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "lmstudio": {
+      "settings": {
+        "baseURL": "http://127.0.0.1:1234/v1"
       }
     }
   }
