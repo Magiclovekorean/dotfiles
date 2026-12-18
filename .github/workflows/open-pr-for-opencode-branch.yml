@@ -55,16 +55,23 @@ jobs:
 
             pr_json=$(gh pr list --repo "${GH_REPOSITORY}" --head "${branch}" --state open --json number,url --jq '.[0]')
             if [ -n "${pr_json}" ] && [ "${pr_json}" != "null" ]; then
-              # PR already exists; check if CodeRabbit review was already triggered
+              # PR already exists; check if CodeRabbit review was already triggered.
+              # Per-PR failure isolation: log and continue rather than exiting.
               pr_number=$(printf '%s' "${pr_json}" | jq -r '.number')
               pr_url=$(printf '%s' "${pr_json}" | jq -r '.url')
-              comments=$(gh api --paginate "repos/${GH_REPOSITORY}/issues/${pr_number}/comments") || exit $?
-              has_review_comment=$(jq -s 'any(.[][]; .body | contains("@coderabbitai review"))' <<< "${comments}") || exit $?
-              if [ "${has_review_comment}" = false ]; then
-                echo "PR #${pr_number} exists but missing CodeRabbit review trigger; adding..."
-                gh pr comment "${pr_number}" --repo "${GH_REPOSITORY}" --body "@coderabbitai review"
+
+              if comments=$(gh api --paginate "repos/${GH_REPOSITORY}/issues/${pr_number}/comments" 2>/dev/null); then
+                # Match only exact "@coderabbitai review" as standalone text,
+                # not quoted mentions in prose
+                has_review_comment=$(jq -s 'any(.[][]; .body | test("^@coderabbitai review$"; "m"))' <<< "${comments}" 2>/dev/null) || has_review_comment=false
+                if [ "${has_review_comment}" = "true" ]; then
+                  echo "PR #${pr_number} already has CodeRabbit review trigger"
+                else
+                  echo "PR #${pr_number} exists but missing CodeRabbit review trigger; adding..."
+                  gh pr comment "${pr_number}" --repo "${GH_REPOSITORY}" --body "@coderabbitai review" || echo "::warning::Failed to add review trigger to PR #${pr_number}"
+                fi
               else
-                echo "PR #${pr_number} already has CodeRabbit review trigger"
+                echo "::warning::Failed to read comments for PR #${pr_number}; cannot verify review trigger status"
               fi
               continue
             fi
