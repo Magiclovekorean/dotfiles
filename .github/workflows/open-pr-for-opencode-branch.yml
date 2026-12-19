@@ -1,0 +1,90 @@
+name: Open PR for Opencode branch
+
+# Opencode's job runs with GITHUB_TOKEN, which can't trigger other workflows.
+# This job opens the PRs with the PAT instead, so CodeRabbit's trigger runs,
+# and the PAT never reaches Opencode's job.
+on:
+  workflow_run:
+    workflows: ["Make @opencode available on comments on pull requests and issues"]
+    types: [completed]
+
+# Every run scans the same branches and may post a review trigger.
+concurrency:
+  group: open-pr-for-opencode-branch
+  cancel-in-progress: false
+
+jobs:
+  open-pr:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    steps:
+      # Checks out the default branch only. Opencode's branch is never executed here.
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Open PRs for Opencode branches
+        env:
+          GH_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          if [ -z "${GH_TOKEN}" ]; then
+            echo "::error::PERSONAL_ACCESS_TOKEN is not set"
+            exit 1
+          fi
+
+          git fetch --no-tags origin '+refs/heads/opencode/issue*:refs/remotes/origin/opencode/issue*'
+
+          for remote_ref in $(git for-each-ref --format='%(refname:short)' 'refs/remotes/origin/opencode/issue*'); do
+            branch="${remote_ref#origin/}"
+
+            issue=$(printf '%s\n' "${branch}" | sed -n 's#^opencode/issue-\?\([0-9]\+\)-.*#\1#p')
+            if [ -z "${issue}" ]; then
+              echo "Skipping ${branch}: no issue number in branch name"
+              continue
+            fi
+
+            # No commits ahead of main means nothing to review (already merged)
+            ahead=$(git rev-list --count "origin/main..${remote_ref}" || echo 0)
+            if [ "${ahead}" -eq 0 ]; then
+              continue
+            fi
+
+            pr_json=$(gh pr list --repo "${GH_REPOSITORY}" --head "${branch}" --state open --json number,url --jq '.[0]')
+            if [ -n "${pr_json}" ] && [ "${pr_json}" != "null" ]; then
+              # PR already exists; check if CodeRabbit review was already triggered.
+              # Per-PR failure isolation: log and continue rather than exiting.
+              pr_number=$(printf '%s' "${pr_json}" | jq -r '.number')
+              pr_url=$(printf '%s' "${pr_json}" | jq -r '.url')
+
+              if comments=$(gh api --paginate "repos/${GH_REPOSITORY}/issues/${pr_number}/comments" 2>/dev/null); then
+                # Match only exact "@coderabbitai review" as standalone text,
+                # not quoted mentions in prose
+                has_review_comment=$(jq -s 'any(.[][]; .body | test("^@coderabbitai review$"; "m"))' <<< "${comments}" 2>/dev/null) || has_review_comment=false
+                if [ "${has_review_comment}" = "true" ]; then
+                  echo "PR #${pr_number} already has CodeRabbit review trigger"
+                else
+                  echo "PR #${pr_number} exists but missing CodeRabbit review trigger; adding..."
+                  gh pr comment "${pr_number}" --repo "${GH_REPOSITORY}" --body "@coderabbitai review" || echo "::warning::Failed to add review trigger to PR #${pr_number}"
+                fi
+              else
+                echo "::warning::Failed to read comments for PR #${pr_number}; cannot verify review trigger status"
+              fi
+              continue
+            fi
+
+            title=$(git log -1 --format=%s "${remote_ref}")
+            commit_body=$(git log -1 --format=%b "${remote_ref}")
+            body=$(printf '%s\n\nCreated from Opencode branch `%s`.\n\ncloses #%s' "${commit_body}" "${branch}" "${issue}")
+
+            url=$(gh pr create --repo "${GH_REPOSITORY}" --base main --head "${branch}" --title "${title}" --body "${body}")
+            echo "Opened ${url}"
+
+            # CodeRabbit review trigger is posted by trigger-coderabbit-review.yml
+            # (PAT-created PRs start the opened event, which runs that workflow).
+
+            gh issue comment "${issue}" --repo "${GH_REPOSITORY}" --body "Pull request opened for \`${branch}\`: ${url}"
+          done

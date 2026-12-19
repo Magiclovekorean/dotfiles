@@ -129,6 +129,7 @@ hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(obsidian))
 -- rofi
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(launcher))
 hl.bind(secondMod .. " + SPACE", hl.dsp.exec_cmd(runner))
+hl.bind("MOD1 + SPACE", hl.dsp.exec_cmd("hex dictation toggle"))
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd(calculator))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(emojiSearch))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(clipboard_history))
