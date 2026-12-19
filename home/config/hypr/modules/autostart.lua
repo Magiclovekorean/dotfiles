@@ -14,6 +14,4 @@ hl.on("hyprland.start", function()
     -- clear clipboard history
     hl.exec_cmd("cliphist wipe")
     hl.exec_cmd("batsignal")
-    -- start hex dictation daemon
-    hl.exec_cmd("hex start")
 end)
