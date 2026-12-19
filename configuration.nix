@@ -139,12 +139,21 @@
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.${username} = {
     isNormalUser = true;
-    extraGroups = ["wheel" "storage" "docker"];
+    extraGroups = ["wheel" "storage" "docker" "libvirtd"];
     shell = pkgs.zsh;
   };
 
   # Docker
   virtualisation.docker.enable = true;
+
+  # QEMU/KVM virtualization
+  # libvirtd.enable provides the QEMU/KVM runtime support
+
+  # libvirtd for remote management and VM orchestration
+  virtualisation.libvirtd.enable = true;
+
+  # virt-manager for graphical VM management
+  programs.virt-manager.enable = true;
 
   # You can use https://search.nixos.org/ to find more packages (and options).
   environment.systemPackages = with pkgs; [
