@@ -638,6 +638,13 @@ in {
     };
   };
 
+  # Hex local voice dictation
+  programs.hex = {
+    enable = true;
+    autostart = true;
+    package = hex.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  };
+
   xdg.configFile = builtins.mapAttrs (name: _: {
     source = create_symlink "${dotfiles}/${name}";
     recursive = true;
@@ -689,7 +696,6 @@ in {
     btop
     htop
     fastfetch
-    hex.packages.${pkgs.stdenv.hostPlatform.system}.default
     gh
     hyprshutdown
     batsignal
