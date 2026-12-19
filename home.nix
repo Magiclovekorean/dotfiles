@@ -642,6 +642,9 @@ in {
     enable = true;
     autostart = true;
     package = hex.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    model = "cohere_transcribe_2";
+    language = "en";
+    installModel = true;
   };
 
   xdg.configFile =
