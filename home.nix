@@ -81,6 +81,13 @@
     rev = "5abacf0ff67a0f6e343a400d7953f78afba57017";
     hash = "sha256-hc+tyN34s+iqXgDzUNJBS04khZY7+bbwG95RW4SLRyw=";
   };
+  # opencode-voice-dictation plugin (pinned to v0.25.1, commit 827cc2720f2da34872ec213d8525321eec25e8d6)
+  opencode_voice_dictation = pkgs.fetchFromGitHub {
+    owner = "evious";
+    repo = "opencode-voice-dictation";
+    rev = "827cc2720f2da34872ec213d8525321eec25e8d6";
+    hash = "sha256-O4WxfrUTTkTzNosXKN0TrAbxAyPzQiHhBpXxaBHuh9g=";
+  };
   # Claude Code keeps runtime state in ~/.claude, so link each agent/command file
   # instead of the whole directory.
   claude_links = sub:
@@ -598,10 +605,43 @@ in {
     ];
   };
 
+  # opencode-voice-dictation plugin (voice dictation and read-aloud)
+  # Requires OpenCode 2.6.1+ (Psychoscript plugin.toml format)
+  programs.opencode = {
+    enable = true;
+    mutableSettings = false;
+    settings = {
+      mcp = {
+        servers = {
+          "chrome-devtools" = {
+            type = "local";
+            command = [
+              "npx"
+              "-y"
+              "chrome-devtools-mcp@latest"
+              "--browserUrl"
+              "http://127.0.0.1:9222"
+            ];
+          };
+        };
+      };
+      providers = {
+        lmstudio = {
+          settings = {
+            baseURL = "http://127.0.0.1:1234/v1";
+          };
+        };
+      };
+      plugin = [
+        opencode_voice_dictation
+      ];
+    };
+  };
+
   xdg.configFile = builtins.mapAttrs (name: _: {
     source = create_symlink "${dotfiles}/${name}";
     recursive = true;
-  }) (builtins.readDir ./home/config);
+  }) (builtins.listToAttrs (map (name: { name = name; value = true; }) (builtins.filter (name: name != "opencode") (builtins.attrNames (builtins.readDir ./home/config)))));
 
   home.packages = with pkgs; [
     krita
