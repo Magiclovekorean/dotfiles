@@ -81,13 +81,6 @@
     rev = "5abacf0ff67a0f6e343a400d7953f78afba57017";
     hash = "sha256-hc+tyN34s+iqXgDzUNJBS04khZY7+bbwG95RW4SLRyw=";
   };
-  # v0.24.5 provides the legacy GUI bundle for OpenCode Desktop 2.5.x.
-  opencode_voice_dictation = pkgs.fetchFromGitHub {
-    owner = "evious";
-    repo = "opencode-voice-dictation";
-    rev = "9620d6c64438e9adf1d2be689de068a1c60ef03d";
-    hash = "sha256-ZjykkYfNEsQEWrLaXZVxmYfS1vMleGXMSTqbPQnDhak=";
-  };
   # Claude Code keeps runtime state in ~/.claude, so link each agent/command file
   # instead of the whole directory.
   claude_links = sub:
@@ -624,16 +617,8 @@ in {
           };
         };
       };
-      providers = {
-        lmstudio = {
-          settings = {
-            baseURL = "http://127.0.0.1:1234/v1";
-          };
-        };
-      };
-      plugin = [
-        opencode_voice_dictation
-      ];
+
+      plugin = [];
     };
   };
 

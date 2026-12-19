@@ -1,7 +1,1 @@
-[provider.ollama]
-enabled = true
-base_url = "http://localhost:11434"
-
-[model]
-provider = "ollama"
-model = "qwen3-coder:30b"
+/nix/store/ncpa7mskh6nx3k7nn3f8z8fd5shr3j5a-home-manager-files/.config/opencode/config.toml
