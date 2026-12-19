@@ -104,6 +104,7 @@
 
               sharedModules = [
                 spicetify-nix.homeManagerModules.default
+                hex.homeManagerModules.default
               ];
 
               extraSpecialArgs = {

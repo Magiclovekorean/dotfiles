@@ -637,6 +637,13 @@ in {
     };
   };
 
+  # Hex voice dictation — autostart with graphical session via systemd user service
+  programs.hex = {
+    enable = true;
+    autostart = true;
+    package = hex.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  };
+
   xdg.configFile =
     builtins.mapAttrs (name: _: {
       source = create_symlink "${dotfiles}/${name}";
@@ -695,7 +702,6 @@ in {
     btop
     htop
     fastfetch
-    hex.packages.${pkgs.stdenv.hostPlatform.system}.default
     gh
     hyprshutdown
     batsignal
