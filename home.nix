@@ -81,12 +81,12 @@
     rev = "5abacf0ff67a0f6e343a400d7953f78afba57017";
     hash = "sha256-hc+tyN34s+iqXgDzUNJBS04khZY7+bbwG95RW4SLRyw=";
   };
-  # opencode-voice-dictation plugin (pinned to v0.25.1, commit 827cc2720f2da34872ec213d8525321eec25e8d6)
+  # v0.24.5 provides the legacy GUI bundle for OpenCode Desktop 2.5.x.
   opencode_voice_dictation = pkgs.fetchFromGitHub {
     owner = "evious";
     repo = "opencode-voice-dictation";
-    rev = "827cc2720f2da34872ec213d8525321eec25e8d6";
-    hash = "sha256-O4WxfrUTTkTzNosXKN0TrAbxAyPzQiHhBpXxaBHuh9g=";
+    rev = "9620d6c64438e9adf1d2be689de068a1c60ef03d";
+    hash = "sha256-ZjykkYfNEsQEWrLaXZVxmYfS1vMleGXMSTqbPQnDhak=";
   };
   # Claude Code keeps runtime state in ~/.claude, so link each agent/command file
   # instead of the whole directory.
@@ -606,7 +606,6 @@ in {
   };
 
   # opencode-voice-dictation plugin (voice dictation and read-aloud)
-  # Requires OpenCode 2.6.1+ (Psychoscript plugin.toml format)
   programs.opencode = {
     enable = true;
     mutableSettings = false;
@@ -638,10 +637,17 @@ in {
     };
   };
 
-  xdg.configFile = builtins.mapAttrs (name: _: {
-    source = create_symlink "${dotfiles}/${name}";
-    recursive = true;
-  }) (builtins.listToAttrs (map (name: { name = name; value = true; }) (builtins.filter (name: name != "opencode") (builtins.attrNames (builtins.readDir ./home/config)))));
+  xdg.configFile =
+    builtins.mapAttrs (name: _: {
+      source = create_symlink "${dotfiles}/${name}";
+      recursive = true;
+    }) (removeAttrs (builtins.readDir ./home/config) ["opencode"])
+    # Home Manager generates opencode.json; keep the other OpenCode links live.
+    // lib.mapAttrs' (name: type:
+      lib.nameValuePair "opencode/${name}" {
+        source = create_symlink "${dotfiles}/opencode/${name}";
+        recursive = type == "directory";
+      }) (removeAttrs (builtins.readDir ./home/config/opencode) ["opencode.json"]);
 
   home.packages = with pkgs; [
     krita
