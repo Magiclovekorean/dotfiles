@@ -44,6 +44,11 @@
       url = "github:Magiclovekorean/strata-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    opensky = {
+      url = "github:Abhishek764/opensky/108f4348c96a6f5eb238335ad5838361fad767e6";
+      flake = false;
+    };
   };
 
   outputs = {
@@ -57,6 +62,7 @@
     workmux,
     strata,
     hex,
+    opensky,
     ...
   }: let
     lib = nixpkgs.lib;
@@ -86,7 +92,7 @@
         system = "x86_64-linux";
 
         specialArgs = {
-          inherit zen-browser hyprland tmux-project-switcher workmuxNoTests strata hex;
+          inherit zen-browser hyprland tmux-project-switcher workmuxNoTests strata hex opensky;
           workmux = workmuxNoTests;
           inherit username gitName gitEmail;
         };
@@ -104,10 +110,11 @@
 
               sharedModules = [
                 spicetify-nix.homeManagerModules.default
+                hex.homeManagerModules.default
               ];
 
               extraSpecialArgs = {
-                inherit zen-browser tmux-project-switcher spicetify-nix workmuxNoTests strata hex;
+                inherit zen-browser tmux-project-switcher spicetify-nix workmuxNoTests strata hex opensky;
                 workmux = workmuxNoTests;
                 inherit username gitName gitEmail;
               };

@@ -509,6 +509,23 @@
         "type": "github"
       }
     },
+    "opensky": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797573971,
+        "narHash": "sha256-CJyA9HMGwbehJfrpMX8ZQVsStDYDoJNcAEhqu4g6+DM=",
+        "owner": "Abhishek764",
+        "repo": "opensky",
+        "rev": "108f4348c96a6f5eb238335ad5838361fad767e6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Abhishek764",
+        "repo": "opensky",
+        "rev": "108f4348c96a6f5eb238335ad5838361fad767e6",
+        "type": "github"
+      }
+    },
     "pre-commit-hooks": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -537,6 +554,7 @@
         "home-manager": "home-manager_2",
         "hyprland": "hyprland",
         "nixpkgs": "nixpkgs_2",
+        "opensky": "opensky",
         "spicetify-nix": "spicetify-nix",
         "strata": "strata",
         "tmux-project-switcher": "tmux-project-switcher",

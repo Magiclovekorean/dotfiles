@@ -11,6 +11,7 @@
   workmux,
   strata,
   hex,
+  opensky,
   ...
 }: let
   tex = pkgs.texliveMedium.withPackages (
@@ -638,6 +639,13 @@ in {
     };
   };
 
+  # Hex voice dictation — autostart with graphical session via systemd user service
+  programs.hex = {
+    enable = true;
+    autostart = true;
+    package = hex.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  };
+
   xdg.configFile = builtins.mapAttrs (name: _: {
     source = create_symlink "${dotfiles}/${name}";
     recursive = true;
@@ -649,6 +657,29 @@ in {
 
     tmux-project-switcher.packages.${pkgs.stdenv.hostPlatform.system}.default
     strata.packages.${pkgs.stdenv.hostPlatform.system}.default
+
+    (python3.pkgs.buildPythonPackage {
+      pname = "opensky";
+      version = "0.3.0";
+      src = opensky;
+      format = "pyproject";
+      nativeBuildInputs = with python3.pkgs; [ hatchling ];
+      propagatedBuildInputs = with python3.pkgs; [
+        openai
+        mss
+        pillow
+        pyautogui
+        pyperclip
+        pynput
+        keyring
+      ] ++ lib.optional (pkgs.stdenv.isLinux == false) python3.pkgs.comtypes;
+      checkInputs = with python3.pkgs; [ pytest ];
+      doCheck = false;
+      meta = {
+        description = "Open-source desktop agent: tell it what to do by text or voice";
+        license = licenses.mit;
+      };
+    })
 
     pipewire.jack # provides pw-jack wrapper for JACK apps on PipeWire
 
@@ -689,7 +720,6 @@ in {
     btop
     htop
     fastfetch
-    hex.packages.${pkgs.stdenv.hostPlatform.system}.default
     gh
     hyprshutdown
     batsignal
