@@ -11,6 +11,7 @@
   workmux,
   strata,
   hex,
+  dlai-mcp,
   ...
 }: let
   tex = pkgs.texliveMedium.withPackages (
@@ -81,6 +82,29 @@
     rev = "5abacf0ff67a0f6e343a400d7953f78afba57017";
     hash = "sha256-hc+tyN34s+iqXgDzUNJBS04khZY7+bbwG95RW4SLRyw=";
   };
+
+  # DeepLearning.AI MCP Server (dlai-mcp) — built from source
+  dlai_mcp = pkgs.python3Packages.buildPythonPackage {
+    pname = "dlai-mcp";
+    version = "0.1.0";
+    src = pkgs.fetchFromGitHub {
+      owner = "WilliamAxelC";
+      repo = "deeplearning.ai-MCP-Server";
+      rev = "7bd32e5429da2985e3f2b6fca9c898b472fa1eaa";
+      hash = "sha256-i64K9CEIgpNGEg3UCAuTneKhs8r8PZC5WA3xbIRv55Y=";
+    };
+    # Use pyproject.toml with hatchling backend
+    pyproject = true;
+    nativeBuildInputs = with pkgs.python3Packages; [ hatchling ];
+    propagatedBuildInputs = with pkgs.python3Packages; [
+      mcp
+      httpx
+      typer
+      rich
+      pydantic
+      playwright
+    ];
+  };
   # Claude Code keeps runtime state in ~/.claude, so link each agent/command file
   # instead of the whole directory.
   claude_links = sub:
@@ -88,6 +112,7 @@
       name = ".claude/${sub}/${name}";
       value.source = create_symlink "${claude_dir}/${sub}/${name}";
     }) (builtins.attrNames (builtins.readDir ./home/claude/${sub})));
+
   # pi has no native agents, so the Claude agents and commands are reused as
   # prompt templates (/code-qa, /autocommit, ...). pi only substitutes
   # $ARGUMENTS where a template names it, so files without it get a generated
@@ -615,10 +640,15 @@ in {
               "http://127.0.0.1:9222"
             ];
           };
+
+          "deeplearning-ai" = {
+            type = "local";
+            command = ["${dlai_mcp}/bin/dlai-mcp" "serve"];
+          };
         };
       };
-
-      plugin = [];
+      # Don't set plugin = [] — let opencode load commands from ~/.config/opencode/commands/
+      # and plugins from ~/.config/opencode/plugins/
     };
   };
 
