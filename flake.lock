@@ -33,6 +33,22 @@
         "type": "github"
       }
     },
+    "dlai-mcp": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1787678249,
+        "narHash": "sha256-i64K9CEIgpNGEg3UCAuTneKhs8r8PZC5WA3xbIRv55Y=",
+        "owner": "WilliamAxelC",
+        "repo": "deeplearning.ai-MCP-Server",
+        "rev": "7bd32e5429da2985e3f2b6fca9c898b472fa1eaa",
+        "type": "github"
+      },
+      "original": {
+        "owner": "WilliamAxelC",
+        "repo": "deeplearning.ai-MCP-Server",
+        "type": "github"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -533,6 +549,7 @@
     },
     "root": {
       "inputs": {
+        "dlai-mcp": "dlai-mcp",
         "hex": "hex",
         "home-manager": "home-manager_2",
         "hyprland": "hyprland",
