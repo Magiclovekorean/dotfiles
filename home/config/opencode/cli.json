@@ -1,1 +1,6 @@
-/nix/store/33k0r8bcdwjr008v9v05izl1636lb4p7-home-manager-files/.config/opencode/cli.json
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "theme": {
+    "name": "system"
+  }
+}
