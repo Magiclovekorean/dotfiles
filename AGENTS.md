@@ -19,6 +19,7 @@ NixOS dotfiles flake (single `x86_64-linux` system per host, home-manager as a N
 
 ## Build / verify
 
+- To verify: `nix flake check` + build all hosts (tests/test-flake/). CI runs this on PRs; locally it's slow — don't run casually.
 - Rebuild current host: `nrs` (script in `bin/nrs`, reads `~/.hostname`, runs `sudo nixos-rebuild switch --flake ~/Desktop/repos/dotfiles#<host>`). `nix-upgrade` (zsh alias) = `nix flake update` + switch.
 - Explicit: `sudo nixos-rebuild switch --flake .#hp-nixos-btw`.
 - CI (`.github/workflows/test-flake.yml`, on PRs/pushes to main, skips `**.md`-only changes) runs `bash tests/test-flake.sh` = `nix flake check` then `nix build .#nixosConfigurations.<host>.config.system.build.toplevel` for every non-example host. Run that locally for full verification; it's slow — don't run casually. Single host without sudo: `nix build --no-link .#nixosConfigurations.hp-nixos-btw.config.system.build.toplevel`.
