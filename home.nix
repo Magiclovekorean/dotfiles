@@ -688,7 +688,6 @@ in {
     neovim
 
     workmux.packages.${pkgs.stdenv.hostPlatform.system}.default
-    t3code
 
     # Nvim LSP's
     typescript-language-server # Typescript LSP
