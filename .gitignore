@@ -26,4 +26,10 @@ home/config/quickshell/.qmlls.ini
 # opencode writes this runtime file (mode 600) containing a plaintext server
 # password. It is generated per machine and must never be committed.
 home/config/opencode/service.json
-
+# home-manager managed files - symlinks to Nix store, paths change on rebuild
+home/config/opencode/config.toml
+home/config/opencode/opencode.json
+home/config/opencode/tui.json
+# workmux status file - runtime state, machine-specific
+home/config/opencode/.workmux-status.json
+*.backup
