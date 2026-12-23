@@ -45,10 +45,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    strata = {
-      url = "github:Magiclovekorean/strata-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs = {
@@ -61,7 +57,6 @@
     spicetify-nix,
     dlai-mcp,
     workmux,
-    strata,
     hex,
     ...
   }: let
@@ -92,7 +87,7 @@
         system = "x86_64-linux";
 
         specialArgs = {
-          inherit zen-browser hyprland tmux-project-switcher workmuxNoTests strata hex dlai-mcp;
+          inherit zen-browser hyprland tmux-project-switcher workmuxNoTests hex dlai-mcp;
           workmux = workmuxNoTests;
           inherit username gitName gitEmail;
         };
@@ -114,7 +109,7 @@
               ];
 
               extraSpecialArgs = {
-                inherit zen-browser tmux-project-switcher spicetify-nix workmuxNoTests strata hex dlai-mcp;
+                inherit zen-browser tmux-project-switcher spicetify-nix workmuxNoTests hex dlai-mcp;
                 workmux = workmuxNoTests;
                 inherit username gitName gitEmail;
               };
