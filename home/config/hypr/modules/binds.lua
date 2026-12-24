@@ -10,7 +10,6 @@ local browser = "zen"
 local chromium = "chromium"
 local music = "spotify"
 local obsidian = "obsidian"
-local t3code = "t3"
 
 -- airplane mode
 local airplane_mode = "toggle-airplane"
@@ -126,7 +125,6 @@ hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(music))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(obsidian))
-hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(t3code))
 
 -- rofi
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(launcher))
