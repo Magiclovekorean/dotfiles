@@ -10,7 +10,6 @@
   spicetify-nix,
   workmux,
   hex,
-  dlai-mcp,
   ...
 }: let
   tex = pkgs.texliveMedium.withPackages (
@@ -361,7 +360,27 @@ in {
     // claude_links "commands"
     // pi_prompt_links "agents"
     // pi_prompt_links "commands"
-    // {".pi/agent/extensions/exa-always-on.ts".source = create_symlink "${dotfiles_root}/home/pi/extensions/exa-always-on.ts";};
+    // {".pi/agent/extensions/exa-always-on.ts".source = create_symlink "${dotfiles_root}/home/pi/extensions/exa-always-on.ts";}
+    # pi reads MCP servers ONLY from ~/.pi/agent/mcp.json (and project
+    # .pi/mcp.json) — it ignores ~/.config/mcp/mcp.json, so programs.mcp alone
+    # doesn't reach it (verified with pi 1.10.0: docs/mcp.md and `pi mcp list`).
+    # Mirror of the shared programs.mcp servers; edit those, don't use
+    # `pi mcp add -g` (this file is a read-only store symlink).
+    // {
+      ".pi/agent/mcp.json".text = builtins.toJSON {
+        mcpServers =
+          lib.mapAttrs (
+            _: server:
+              (
+                if server.command != null
+                then {command = server.command; args = server.args;}
+                else {url = server.url;}
+              )
+              // lib.optionalAttrs (server.headers != {}) {inherit (server) headers;}
+              // lib.optionalAttrs (server.env != {}) {inherit (server) env;}
+          ) (lib.filterAttrs (_: server: server.enabled != false) config.programs.mcp.servers);
+      };
+    };
 
   programs.pi-coding-agent = {
     enable = true;
@@ -406,6 +425,8 @@ in {
     enable = true;
     mutableSettings = true;
     configDir = "${config.home.homeDirectory}/.claude";
+    # Merge shared programs.mcp servers (dlai) into Claude as a generated plugin.
+    enableMcpIntegration = true;
     marketplaces.better-claude = better_claude;
     settings = {
       enabledPlugins = {
@@ -622,29 +643,37 @@ in {
     ];
   };
 
+  # Shared MCP servers — single source of truth, written to
+  # ~/.config/mcp/mcp.json. opencode (enableMcpIntegration, flat entries) and
+  # Claude Code (enableMcpIntegration, generated plugin .mcp.json) merge it in;
+  # pi can't read that file (see the mirror under programs.pi-coding-agent).
+  # Only dlai lives here; chrome-devtools stays opencode-only in settings.mcp.
+  programs.mcp = {
+    enable = true;
+    servers = {
+      "deeplearning-ai" = {
+        command = "${dlai_mcp}/bin/dlai-mcp";
+        args = ["serve"];
+      };
+    };
+  };
+
   # opencode-voice-dictation plugin (voice dictation and read-aloud)
   programs.opencode = {
     enable = true;
     mutableSettings = false;
+    # Merge shared programs.mcp servers into settings.mcp (settings win).
+    enableMcpIntegration = true;
     settings = {
-      mcp = {
-        servers = {
-          "chrome-devtools" = {
-            type = "local";
-            command = [
-              "npx"
-              "-y"
-              "chrome-devtools-mcp@latest"
-              "--browserUrl"
-              "http://127.0.0.1:9222"
-            ];
-          };
-
-          "deeplearning-ai" = {
-            type = "local";
-            command = ["${dlai_mcp}/bin/dlai-mcp" "serve"];
-          };
-        };
+      mcp.servers."chrome-devtools" = {
+        type = "local";
+        command = [
+          "npx"
+          "-y"
+          "chrome-devtools-mcp@latest"
+          "--browserUrl"
+          "http://127.0.0.1:9222"
+        ];
       };
       # Don't set plugin = [] — let opencode load commands from ~/.config/opencode/commands/
       # and plugins from ~/.config/opencode/plugins/
