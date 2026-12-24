@@ -93,6 +93,17 @@ local lock = "hyprlock"
 local logout = "hyprshutdown"
 local hibernate = "hyprlock & systemctl hibernate"
 
+-- hypridle toggle
+local hypridle_running = false
+local toggle_hypridle = function()
+    hypridle_running = not hypridle_running
+    if hypridle_running then
+        hl.dsp.exec_cmd("hypridle")
+    else
+        hl.dsp.exec_cmd("pkill hypridle")
+    end
+end
+
 ---------------------
 ---- KEYBINDINGS ----
 ---------------------
@@ -127,7 +138,7 @@ hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(music))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(obsidian))
 
 -- hypridle
-hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("hypridle"))
+hl.bind(mainMod .. " + I", toggle_hypridle)
 
 -- rofi
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(launcher))
