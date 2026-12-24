@@ -30,11 +30,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    dlai-mcp = {
-      url = "github:WilliamAxelC/deeplearning.ai-MCP-Server";
-      flake = false;
-    };
-
     workmux = {
       url = "github:raine/workmux";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -55,7 +50,6 @@
     hyprland,
     tmux-project-switcher,
     spicetify-nix,
-    dlai-mcp,
     workmux,
     hex,
     ...
@@ -87,7 +81,7 @@
         system = "x86_64-linux";
 
         specialArgs = {
-          inherit zen-browser hyprland tmux-project-switcher workmuxNoTests hex dlai-mcp;
+          inherit zen-browser hyprland tmux-project-switcher workmuxNoTests hex;
           workmux = workmuxNoTests;
           inherit username gitName gitEmail;
         };
@@ -109,7 +103,7 @@
               ];
 
               extraSpecialArgs = {
-                inherit zen-browser tmux-project-switcher spicetify-nix workmuxNoTests hex dlai-mcp;
+                inherit zen-browser tmux-project-switcher spicetify-nix workmuxNoTests hex;
                 workmux = workmuxNoTests;
                 inherit username gitName gitEmail;
               };
