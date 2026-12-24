@@ -26,6 +26,10 @@ jobs:
         with:
           name: hyprland
 
+      - name: Install test tools
+        run: |
+          nix profile add nixpkgs#shellcheck nixpkgs#alejandra nixpkgs#stylua
+
       - name: Update flake.lock
         run: nix flake update
 
