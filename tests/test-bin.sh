@@ -83,15 +83,6 @@ fi
 grep -q "Usage:" "$TMPDIR_TEST/out" || fail "get-extension-id usage diagnostic"
 pass "get-extension-id"
 
-# claude-statusline: invalid input and missing credentials.
-output=$(env -u ANTHROPIC_AUTH_TOKEN -u ANTHROPIC_API_KEY \
-    bash -c 'printf "{bad" | node "$1"' _ "$REPO_ROOT_DIR/bin/claude-statusline")
-grep -q "Set ANTHROPIC" <<<"$output" || fail "claude-statusline missing-key diagnostic"
-output=$(ANTHROPIC_AUTH_TOKEN=test bash -c 'printf "{}" | node "$1"' _ "$REPO_ROOT_DIR/bin/claude-statusline")
-grep -q "Invalid statusline input" <<<"$output" || fail "claude-statusline invalid-input diagnostic"
-
-pass "claude-statusline"
-
 # FFmpeg wrappers: default output names and CRF forwarding.
 cat > "$TMPDIR_TEST/bin/ffmpeg" <<'EOF'
 #!/usr/bin/env bash

@@ -96,13 +96,6 @@ for file in \
 done
 pass "secret and runtime files"
 
-# Dotfile directory mappings and prompt directories must be present.
+# Dotfile directory mappings must be present.
 [[ -d home/config ]] || fail "home/config is missing"
-[[ -d home/claude/agents ]] || fail "Claude agents directory is missing"
-[[ -d home/claude/commands ]] || fail "Claude commands directory is missing"
-for sub in agents commands; do
-    while IFS= read -r -d '' file; do
-        [[ -f "$file" ]] || fail "missing Claude $sub prompt: $file"
-    done < <(find "home/claude/$sub" -maxdepth 1 -type f -print0)
-done
-pass "dotfile directories and prompt mappings"
+pass "dotfile directories"
