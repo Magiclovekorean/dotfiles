@@ -1,6 +1,5 @@
 ---
 name: code-reviewer
-mode: subagent
 description: >-
   Use this agent when you need to review code and receive actionable feedback on
   how to improve it. Examples: <example>Context: A developer has written a new

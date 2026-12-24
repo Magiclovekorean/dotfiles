@@ -1,6 +1,5 @@
 ---
 name: code-qa
-mode: subagent
 description: >-
   Use this agent when users have questions about the codebase structure,
   functionality, implementation details, or need explanations of how specific

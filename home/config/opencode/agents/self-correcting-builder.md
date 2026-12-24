@@ -7,7 +7,6 @@ description: >-
   to "build a REST API" or "write a function that processes data" and you want
   to ensure any build or runtime errors are systematically fixed without
   repeating the same errors across iterations.
-mode: primary
 tools:
   bash: true
   read: true

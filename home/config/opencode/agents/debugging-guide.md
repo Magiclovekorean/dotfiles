@@ -1,6 +1,5 @@
 ---
 name: debugging-guide
-mode: subagent
 description: >-
   Use this agent when the user encounters bugs, errors, or unexpected behavior
   in their code and needs guided assistance to diagnose and resolve the issue.
