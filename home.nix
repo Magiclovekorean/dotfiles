@@ -425,7 +425,8 @@ in {
     enable = true;
     mutableSettings = true;
     configDir = "${config.home.homeDirectory}/.claude";
-    # Merge shared programs.mcp servers (dlai) into Claude as a generated plugin.
+    # Merge shared programs.mcp servers (dlai, chrome-devtools) into Claude as
+    # a generated plugin.
     enableMcpIntegration = true;
     marketplaces.better-claude = better_claude;
     settings = {
