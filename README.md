@@ -1,5 +1,6 @@
 # Dotfiles for NixOS+Hyprland for a keyboard-centric development and video editing workflow
 [![Test flake builds successfully](https://github.com/Magiclovekorean/dotfiles/actions/workflows/test-flake.yml/badge.svg?event=push)](https://github.com/Magiclovekorean/dotfiles/actions/workflows/test-flake.yml)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
 
 
 ## Table of contents
@@ -7,6 +8,7 @@
 - [Instalation](#installation)
 - [Dualbooting with `Windows`](#dualbooting-with-windows)
 - [Wallpapers](#Wallpapers)
+- [License](#license)
 
 ## About
 These are the dotfiles I use on NixOS
@@ -61,4 +63,7 @@ For more information, visit [`NixOS` wiki](https://wiki.nixos.org/wiki/Dual_Boot
 
 ### Work in progress
 - [`add-quickshell`](https://github.com/Magiclovekorean/dotfiles/tree/add-quickshell) is a work in progress branch that adds [Quickshell](https://quickshell.org) as the main bar. The shell it adds is still the one from the [Quickshell introduction guide](https://quickshell.org/docs/v0.3.0/guide/introduction/), so it is not a replacement for the waybar config that `main` uses yet.
+
+## License
+This repository is licensed under [`MITNC-1.0`](LICENSE) (MIT + NO CLAUDE), from [the-shop/mitnc](https://github.com/the-shop/mitnc/tree/main). See [`LICENSE`](LICENSE) for the full terms.
 
