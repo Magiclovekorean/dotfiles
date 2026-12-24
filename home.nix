@@ -646,11 +646,19 @@ in {
   # Shared MCP servers — single source of truth, written to
   # ~/.config/mcp/mcp.json. opencode (enableMcpIntegration, flat entries) and
   # Claude Code (enableMcpIntegration, generated plugin .mcp.json) merge it in;
-  # pi can't read that file (see the mirror under programs.pi-coding-agent).
-  # Only dlai lives here; chrome-devtools stays opencode-only in settings.mcp.
+  # pi can't read that file (see the mirror in home.file above).
   programs.mcp = {
     enable = true;
     servers = {
+      "chrome-devtools" = {
+        command = "npx";
+        args = [
+          "-y"
+          "chrome-devtools-mcp@latest"
+          "--browserUrl"
+          "http://127.0.0.1:9222"
+        ];
+      };
       "deeplearning-ai" = {
         command = "${dlai_mcp}/bin/dlai-mcp";
         args = ["serve"];
@@ -665,16 +673,6 @@ in {
     # Merge shared programs.mcp servers into settings.mcp (settings win).
     enableMcpIntegration = true;
     settings = {
-      mcp.servers."chrome-devtools" = {
-        type = "local";
-        command = [
-          "npx"
-          "-y"
-          "chrome-devtools-mcp@latest"
-          "--browserUrl"
-          "http://127.0.0.1:9222"
-        ];
-      };
       # Don't set plugin = [] — let opencode load commands from ~/.config/opencode/commands/
       # and plugins from ~/.config/opencode/plugins/
     };
