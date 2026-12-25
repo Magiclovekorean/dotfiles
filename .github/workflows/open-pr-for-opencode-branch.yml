@@ -83,7 +83,7 @@ jobs:
             url=$(gh pr create --repo "${GH_REPOSITORY}" --base main --head "${branch}" --title "${title}" --body "${body}")
             echo "Opened ${url}"
 
-            # CodeRabbit review trigger is posted by trigger-coderabbit-review.yml
+            # PR review trigger is posted by pr-review.yml
             # (PAT-created PRs start the opened event, which runs that workflow).
 
             gh issue comment "${issue}" --repo "${GH_REPOSITORY}" --body "Pull request opened for \`${branch}\`: ${url}"
