@@ -94,13 +94,19 @@ local logout = "hyprshutdown"
 local hibernate = "hyprlock & systemctl hibernate"
 
 -- hypridle toggle
-local hypridle_running = false
+local function is_hypridle_running()
+    local handle = io.popen("pgrep -x hypridle")
+    if not handle then return false end
+    local line = handle:read("*l")
+    handle:close()
+    return line ~= nil
+end
+
 local toggle_hypridle = function()
-    hypridle_running = not hypridle_running
-    if hypridle_running then
-        hl.dsp.exec_cmd("hypridle")
-    else
+    if is_hypridle_running() then
         hl.dsp.exec_cmd("pkill hypridle")
+    else
+        hl.dsp.exec_cmd("hypridle")
     end
 end
 
