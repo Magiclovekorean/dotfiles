@@ -36,6 +36,8 @@ jobs:
       - name: Test flake
         run: |
           bash tests/test-flake.sh
+          bash tests/test-bin.sh
+          bash tests/test-dotfiles.sh
 
       - name: Create Pull Request
         id: cpr
