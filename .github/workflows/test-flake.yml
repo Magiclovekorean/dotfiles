@@ -7,13 +7,14 @@ on:
     paths-ignore:
       - '**.md'
   push:
-    branches: []
     paths-ignore:
       - '**.md'
 
-# A newer commit on the same PR/branch makes the older build pointless
+# A newer commit on the same PR/branch makes the older build pointless.
+# Pushes to a PR branch and the PR 'synchronize' event share one concurrency
+# group so they don't run test-flake twice in parallel.
 concurrency:
-  group: test-flake-${{ github.ref }}
+  group: test-flake-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
 jobs:
