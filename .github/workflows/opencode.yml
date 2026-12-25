@@ -30,7 +30,7 @@ jobs:
           name: hyprland
 
 
-      - uses: dceoy/opencode-action@v1
+      - uses: dceoy/opencode-action@8f6ef2754eadf813073f0e70a469dccd6f8da4c2
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

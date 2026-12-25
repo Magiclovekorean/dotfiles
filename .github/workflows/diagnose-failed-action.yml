@@ -13,7 +13,8 @@ jobs:
       ${{ github.event.workflow_run.conclusion == 'failure' &&
           github.event.workflow_run.name != 'Diagnose failed github action' &&
           github.event.workflow_run.name != 'Make @opencode available on comments on pull requests and issues' &&
-          github.event.workflow_run.name != 'Open PR for Opencode branch' }}
+          github.event.workflow_run.name != 'Open PR for Opencode branch' &&
+          github.event.workflow_run.head_branch == 'main' }}
     runs-on: ubuntu-22.04
     permissions:
       contents: read
