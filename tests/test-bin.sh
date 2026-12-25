@@ -51,6 +51,7 @@ pass "nrs"
 # get-extension-id: slug extraction and missing-input handling.
 cat > "$TMPDIR_TEST/bin/curl" <<'EOF'
 #!/usr/bin/env bash
+printf '%s\n' "$*" > "$CURL_CAPTURE"
 while [[ $# -gt 0 ]]; do
     if [[ "$1" == "-o" ]]; then
         printf 'fake xpi' > "$2"
@@ -60,6 +61,7 @@ while [[ $# -gt 0 ]]; do
 done
 EOF
 chmod +x "$TMPDIR_TEST/bin/curl"
+export CURL_CAPTURE="$TMPDIR_TEST/curl.args"
 cat > "$TMPDIR_TEST/bin/unzip" <<'EOF'
 #!/usr/bin/env bash
 printf '{"gecko":{"id":"test@example.invalid"}}\n'
@@ -68,8 +70,12 @@ chmod +x "$TMPDIR_TEST/bin/unzip"
 
 output=$(bash "$REPO_ROOT_DIR/bin/get-extension-id.sh" https://addons.mozilla.org/en-US/firefox/addon/test-addon/)
 [[ "$output" == "test@example.invalid" ]] || fail "get-extension-id URL slug extraction"
+grep -q "/latest/test-addon/latest.xpi" "$CURL_CAPTURE" ||
+    fail "get-extension-id URL invocation requested the wrong slug"
 output=$(bash "$REPO_ROOT_DIR/bin/get-extension-id.sh" plain-addon)
 [[ "$output" == "test@example.invalid" ]] || fail "get-extension-id plain slug"
+grep -q "/latest/plain-addon/latest.xpi" "$CURL_CAPTURE" ||
+    fail "get-extension-id plain-slug invocation requested the wrong slug"
 
 if bash "$REPO_ROOT_DIR/bin/get-extension-id.sh" >"$TMPDIR_TEST/out" 2>&1; then
     fail "get-extension-id accepted missing input"
@@ -78,7 +84,8 @@ grep -q "Usage:" "$TMPDIR_TEST/out" || fail "get-extension-id usage diagnostic"
 pass "get-extension-id"
 
 # claude-statusline: invalid input and missing credentials.
-output=$(bash -c 'printf "{bad" | node "$1"' _ "$REPO_ROOT_DIR/bin/claude-statusline")
+output=$(env -u ANTHROPIC_AUTH_TOKEN -u ANTHROPIC_API_KEY \
+    bash -c 'printf "{bad" | node "$1"' _ "$REPO_ROOT_DIR/bin/claude-statusline")
 grep -q "Set ANTHROPIC" <<<"$output" || fail "claude-statusline missing-key diagnostic"
 output=$(ANTHROPIC_AUTH_TOKEN=test bash -c 'printf "{}" | node "$1"' _ "$REPO_ROOT_DIR/bin/claude-statusline")
 grep -q "Invalid statusline input" <<<"$output" || fail "claude-statusline invalid-input diagnostic"
@@ -113,6 +120,11 @@ pass "media conversion wrappers"
 # workmux remove: cancellation exits cleanly.
 cat > "$TMPDIR_TEST/bin/workmux" <<'EOF'
 #!/usr/bin/env bash
+printf '%s\n' "$*" >> "$WORKMUX_CAPTURE"
+if [[ "${1:-}" == "remove" ]]; then
+    echo "workmux remove must not be called after cancellation" >&2
+    exit 1
+fi
 printf '[{"handle":"feature","path":"/tmp/feature"}]\n'
 EOF
 chmod +x "$TMPDIR_TEST/bin/workmux"
@@ -126,6 +138,12 @@ cat > "$TMPDIR_TEST/bin/fzf" <<'EOF'
 exit 130
 EOF
 chmod +x "$TMPDIR_TEST/bin/fzf"
+export WORKMUX_CAPTURE="$TMPDIR_TEST/workmux.args"
 
 bash "$REPO_ROOT_DIR/bin/workmux-remove-worktree.sh"
+grep -q '^list' "$WORKMUX_CAPTURE" ||
+    fail "workmux-remove-worktree did not list worktrees"
+if grep -q 'remove' "$WORKMUX_CAPTURE"; then
+    fail "workmux-remove-worktree called remove after cancellation"
+fi
 pass "workmux-remove-worktree cancellation"

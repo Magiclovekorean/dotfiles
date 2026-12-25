@@ -4,7 +4,7 @@ vim.cmd("let g:netrw_liststyle = 3")
 
 -- line numbers
 opt.relativenumber = true -- show relative line numbers
-opt.number = true-- shows absolute line number on cursor line (when relative number is on)
+opt.number = true -- shows absolute line number on cursor line (when relative number is on)
 
 -- tabs & indentation
 opt.tabstop = 4 -- 4 spaces for tabs (prettier default)
@@ -15,7 +15,7 @@ opt.autoindent = true -- copy indent from current line when starting new one
 -- line wrapping
 opt.wrap = false -- disable line wrapping
 
--- search settings  
+-- search settings
 opt.ignorecase = true -- ignore case when searching
 opt.smartcase = true -- if you include mixed case in your search, assumes you want case-sensitive
 
@@ -45,14 +45,14 @@ opt.swapfile = false
 
 -- LSP diagnostics - enable inline error messages
 vim.diagnostic.config({
-  virtual_text = {
-    prefix = "●", -- customize the prefix for virtual text
-    spacing = 4,
-  },
-  signs = true,
-  underline = true,
-  update_in_insert = false,
-  severity_sort = true,
+	virtual_text = {
+		prefix = "●", -- customize the prefix for virtual text
+		spacing = 4,
+	},
+	signs = true,
+	underline = true,
+	update_in_insert = false,
+	severity_sort = true,
 })
 
 opt.scrolloff = 8

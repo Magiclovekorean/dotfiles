@@ -5,7 +5,11 @@
   ...
 }: {
   imports = [
-    (if builtins.pathExists ./hardware-configuration.nix then ./hardware-configuration.nix else { })
+    (
+      if builtins.pathExists ./hardware-configuration.nix
+      then ./hardware-configuration.nix
+      else {}
+    )
   ];
 
   boot.loader = {
