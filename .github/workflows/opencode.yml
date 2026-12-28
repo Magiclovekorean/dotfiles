@@ -29,26 +29,49 @@ jobs:
         with:
           name: hyprland
 
+      # OpenCode v2 removed `opencode github run`, so pin the last v1 release
+      # directly from its GitHub release tarball instead of using
+      # dceoy/opencode-action@v1 (whose pinned sha256 of https://opencode.ai/install
+      # no longer matches the unified installer script).
+      - name: Install OpenCode v1
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="1.19.6"
+          archive="opencode-linux-x64.tar.gz"
+          expected_sha256="47734e08968b30cc22a0bffb6d9feeed76ad4aa743213a12122040392d09a057"
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "${tmp_dir}"' EXIT
 
-      - uses: dceoy/opencode-action@v1
+          curl -fsSL "https://github.com/anomalyco/opencode/releases/download/v${version}/${archive}" \
+            -o "${tmp_dir}/${archive}"
+          echo "${expected_sha256}  ${tmp_dir}/${archive}" | sha256sum -c -
+
+          mkdir -p "${HOME}/.opencode/bin"
+          tar -xzf "${tmp_dir}/${archive}" -C "${tmp_dir}"
+          install -m 755 "${tmp_dir}/opencode" "${HOME}/.opencode/bin/opencode"
+          echo "${HOME}/.opencode/bin" >> "${GITHUB_PATH}"
+          "${HOME}/.opencode/bin/opencode" --version
+
+      # With USE_GITHUB_TOKEN=true, `opencode github run` skips its own
+      # configureGit(), so git commit needs an explicit identity here.
+      - name: Configure git user
+        shell: bash
+        run: |
+          git config --global user.name "opencode-agent[bot]"
+          git config --global user.email "opencode-agent[bot]@users.noreply.github.com"
+
+      # GITHUB_TOKEN/GH_TOKEN are kept in the step env so `gh` and `git push`
+      # work in the agent's shell. PROMPT is left unset so `opencode github run`
+      # extracts the comment body, honors MENTIONS, and includes PR review diff
+      # context itself.
+      - name: Run OpenCode
+        shell: bash
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-        with:
-          # OpenRouter model served through OpenCode's built-in provider
-          model: openrouter/nvidia/nemotron-3-ultra-550b-a55b:free
-
-          # Use the built-in workflow token so no OpenCode GitHub App / OIDC is needed
-          use-github-token: 'true'
-
-          # v1 runtime keeps GH_TOKEN/GITHUB_TOKEN available to the agent's shell
-          # so gh commands (run view, issue comment) authenticate properly.
-          runtime: 'v1'
-
-          # Respond to @opencode and @oc mentions
-          mentions: "@opencode,@oc"
-
-          # Use the triggering comment body as the prompt; only comments
-          # containing @opencode or @oc from collaborators reach this job.
-          prompt: ${{ github.event.comment.body }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODEL: openrouter/nvidia/nemotron-3-ultra-550b-a55b:free
+          USE_GITHUB_TOKEN: "true"
+          MENTIONS: "@opencode,@oc"
+        run: opencode github run
