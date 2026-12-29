@@ -2,15 +2,19 @@
 set -euo pipefail
 
 if [ $# -lt 1 ]; then
-  echo "usage: resolve-import <input> [output.mov]" >&2
+  echo "usage: resolve-import <input> [output.mov] [profile=dnxhr_hq]" >&2
   exit 1
 fi
 
 in="$1"
 out="${2:-${in%.*}-resolve.mov}"
+profile="${3:-dnxhr_hq}"
 
+# -video_track_timescale 60000 avoids "codec timebase is very high / file duration too long"
+# which breaks QuickTime/Resolve MOV playback on some sources (e.g. odd NTSC-ish frame rates).
 ffmpeg -i "$in" \
   -map 0:v:0 -map 0:a? \
-  -c:v dnxhd -profile:v dnxhr_hq -pix_fmt yuv422p \
-  -c:a pcm_s16le \
+  -c:v dnxhd -profile:v "$profile" -pix_fmt yuv422p \
+  -video_track_timescale 60000 \
+  -c:a pcm_s16le -ar 48000 \
   "$out"
