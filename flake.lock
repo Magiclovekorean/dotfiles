@@ -538,6 +538,7 @@
         "hyprland": "hyprland",
         "nixpkgs": "nixpkgs_2",
         "spicetify-nix": "spicetify-nix",
+        "t3code-nix": "t3code-nix",
         "tmux-project-switcher": "tmux-project-switcher",
         "workmux": "workmux",
         "zen-browser": "zen-browser"
@@ -591,6 +592,26 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "t3code-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798653937,
+        "narHash": "sha256-OsGhUyXINuDQFGCzBSQC1nZCY8XENzCX15KtdZJIZq4=",
+        "owner": "rodeyseijkens",
+        "repo": "t3code-nix",
+        "rev": "668f191c593965483cc019022225520600147ca6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rodeyseijkens",
+        "repo": "t3code-nix",
         "type": "github"
       }
     },

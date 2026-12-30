@@ -40,6 +40,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    t3code-nix = {
+      url = "github:rodeyseijkens/t3code-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
   };
 
   outputs = {
@@ -52,6 +57,7 @@
     spicetify-nix,
     workmux,
     hex,
+    t3code-nix,
     ...
   }: let
     lib = nixpkgs.lib;
@@ -81,7 +87,7 @@
         system = "x86_64-linux";
 
         specialArgs = {
-          inherit zen-browser hyprland tmux-project-switcher workmuxNoTests hex;
+          inherit zen-browser hyprland tmux-project-switcher workmuxNoTests hex t3code-nix;
           workmux = workmuxNoTests;
           inherit username gitName gitEmail;
         };
@@ -103,7 +109,7 @@
               ];
 
               extraSpecialArgs = {
-                inherit zen-browser tmux-project-switcher spicetify-nix workmuxNoTests hex;
+                inherit zen-browser tmux-project-switcher spicetify-nix workmuxNoTests hex t3code-nix;
                 workmux = workmuxNoTests;
                 inherit username gitName gitEmail;
               };
