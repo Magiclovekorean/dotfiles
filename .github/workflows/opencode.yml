@@ -12,7 +12,9 @@ jobs:
       (contains(github.event.comment.body, '@opencode') ||
        contains(github.event.comment.body, '@oc'))
     runs-on: ubuntu-22.04
-    timeout-minutes: 30
+    # Cap hangs without cutting off slow free-model retries or Nix eval/builds
+    # (GitHub's default is 360 minutes).
+    timeout-minutes: 60
     permissions:
       contents: write
       pull-requests: write
