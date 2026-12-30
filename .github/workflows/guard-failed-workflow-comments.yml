@@ -46,6 +46,13 @@ jobs:
         run: |
           set -euo pipefail
           echo "Sweeping comments on #${ISSUE_NUMBER} (allowlist: Magiclovekorean, github-actions[bot])."
+          # Check the CURRENT labels: the event payload may be stale if the
+          # label was removed between queue time and this run.
+          if ! gh api "repos/${REPO}/issues/${ISSUE_NUMBER}/labels" \
+            --jq 'any(.[]; .name == "failed-workflow")' | grep -qx 'true'; then
+            echo "Issue #${ISSUE_NUMBER} no longer has the 'failed-workflow' label; skipping sweep."
+            exit 0
+          fi
           # Snapshot all IDs before deleting anything: deleting while fetching
           # paginated pages shifts offsets and skips comments on later pages.
           ids="$(gh api --paginate "repos/${REPO}/issues/${ISSUE_NUMBER}/comments?per_page=100" \
