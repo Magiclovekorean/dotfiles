@@ -33,3 +33,4 @@ home/config/opencode/tui.json
 # workmux status file - runtime state, machine-specific
 home/config/opencode/.workmux-status.json
 *.backup
+result
