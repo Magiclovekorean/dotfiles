@@ -12,6 +12,7 @@ jobs:
       (contains(github.event.comment.body, '@opencode') ||
        contains(github.event.comment.body, '@oc'))
     runs-on: ubuntu-22.04
+    timeout-minutes: 30
     permissions:
       contents: write
       pull-requests: write
@@ -74,4 +75,8 @@ jobs:
           MODEL: openrouter/nvidia/nemotron-3-ultra-550b-a55b:free
           USE_GITHUB_TOKEN: "true"
           MENTIONS: "@opencode,@oc"
+          # `opencode github run` cannot answer interactive permission prompts
+          # (default external_directory/doom_loop are "ask", which blocks forever).
+          # Auto-allow them on the ephemeral CI runner so it can read /nix/store.
+          OPENCODE_CONFIG_CONTENT: '{"permission":{"external_directory":"allow","doom_loop":"allow"}}'
         run: opencode github run
