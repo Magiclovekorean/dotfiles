@@ -16,11 +16,7 @@
         }
     },
     "upower": {
-        "format": "{percentage} {icon}",
-        "format-icons": {
-            "default": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
-            "charging": ["󰢟", "󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"]
-        },
+        "format": "{percentage}",
         "hide-if-empty": false,
     },
     "bluetooth": {
