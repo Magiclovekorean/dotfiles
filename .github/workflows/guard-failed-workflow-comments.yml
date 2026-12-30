@@ -46,13 +46,21 @@ jobs:
         run: |
           set -euo pipefail
           echo "Sweeping comments on #${ISSUE_NUMBER} (allowlist: Magiclovekorean, github-actions[bot])."
-          gh api --paginate "repos/${REPO}/issues/${ISSUE_NUMBER}/comments" \
-            --jq '.[] | select(.user.login != "Magiclovekorean" and .user.login != "github-actions[bot]") | .id' \
-            | while read -r id; do
-                if [ -z "${id}" ]; then
-                  continue
-                fi
-                echo "Deleting non-allowlisted comment ${id} on #${ISSUE_NUMBER}"
-                gh api -X DELETE "repos/${REPO}/issues/comments/${id}" \
-                  || echo "::warning::Could not delete comment ${id} (likely already deleted by a concurrent run)"
-              done
+          # Snapshot all IDs before deleting anything: deleting while fetching
+          # paginated pages shifts offsets and skips comments on later pages.
+          ids="$(gh api --paginate "repos/${REPO}/issues/${ISSUE_NUMBER}/comments?per_page=100" \
+            --jq '.[] | select(.user.login != "Magiclovekorean" and .user.login != "github-actions[bot]") | .id')"
+          while IFS= read -r id; do
+            if [ -z "${id}" ]; then
+              continue
+            fi
+            echo "Deleting non-allowlisted comment ${id} on #${ISSUE_NUMBER}"
+            if ! err="$(gh api -X DELETE "repos/${REPO}/issues/comments/${id}" 2>&1)"; then
+              if printf '%s' "${err}" | grep -q 'HTTP 404'; then
+                echo "Comment ${id} was already deleted by a concurrent run (404); skipping."
+              else
+                echo "::error::Failed to delete comment ${id} on #${ISSUE_NUMBER}: ${err}"
+                exit 1
+              fi
+            fi
+          done <<< "${ids}"
