@@ -39,6 +39,7 @@ NixOS dotfiles flake (single `x86_64-linux` system per host, home-manager as a N
 - `home/config/hypr` uses `hyprland.lua` (not `hyprland.conf`). The nvim namespace `magictt.core` is unrelated to the account name.
 - Branches: work on `main`; `origin/arch` is legacy Arch + `stow` dotfiles, reference only.
 - **New feature/bugfix branches: always create a new branch and use a git worktree** (e.g. `git worktree add ../dotfiles-<branch> <branch>` or `workmux`/`opencode.worktree_create`). This keeps the main working directory on `main` and avoids disrupting the current session. Delete the worktree when done.
+- **Consider opening a GitHub issue** for the feature/bugfix if one doesn't exist. Reference it in the branch name (e.g. `fix/123-battery-module`) and in commits with `Closes #123` to auto-close on push.
 - `tmp/` is gitignored scratch space. Working tree may have uncommitted changes — check `git status`.
 
 ## Where things go
