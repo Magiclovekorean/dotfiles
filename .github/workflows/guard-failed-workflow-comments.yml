@@ -1,0 +1,64 @@
+name: Guard failed-workflow issue comments
+
+# Only Magiclovekorean and github-actions[bot] may comment on issues labeled
+# `failed-workflow`. Comments from anyone else are deleted (not hidden, since
+# `opencode github run` still reads minimized comments via the GraphQL API).
+# Labels can only be applied by users with triage/write access, so strangers
+# cannot opt their own issues into or out of this guard.
+on:
+  issue_comment:
+    types: [created, edited]
+  issues:
+    types: [labeled]
+
+permissions:
+  issues: write
+
+concurrency:
+  group: guard-failed-workflow-comments-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - name: Delete non-allowlisted comment
+        if: >-
+          ${{
+            github.event_name == 'issue_comment' &&
+            !github.event.issue.pull_request &&
+            contains(github.event.issue.labels.*.name, 'failed-workflow') &&
+            github.event.comment.user.login != 'Magiclovekorean' &&
+            github.event.comment.user.login != 'github-actions[bot]'
+          }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          echo "Deleting comment ${COMMENT_ID} by '${COMMENT_AUTHOR}' on #${ISSUE_NUMBER} (allowlist: Magiclovekorean, github-actions[bot])."
+          gh api -X DELETE "repos/${REPO}/issues/comments/${COMMENT_ID}"
+
+      - name: Clean existing comments when label is added
+        if: >-
+          ${{
+            github.event_name == 'issues' &&
+            github.event.action == 'labeled' &&
+            github.event.label.name == 'failed-workflow' &&
+            !github.event.issue.pull_request
+          }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh api --paginate "repos/${REPO}/issues/${ISSUE_NUMBER}/comments" \
+            --jq '.[] | select(.user.login != "Magiclovekorean" and .user.login != "github-actions[bot]") | .id' \
+            | while read -r id; do
+                [ -z "${id}" ] && continue
+                echo "Deleting existing non-allowlisted comment ${id} on #${ISSUE_NUMBER}"
+                gh api -X DELETE "repos/${REPO}/issues/comments/${id}"
+              done
