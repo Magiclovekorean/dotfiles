@@ -2,7 +2,7 @@
     "layer": "top",
     "modules-left": ["hyprland/workspaces", "group/media"],
     "modules-center": ["custom/airplane-mode", "custom/kb-toggle", "hyprland/submap", "clock"],
-    "modules-right": [ "group/volume", "battery", "bluetooth", "network", "cpu", "memory"],
+    "modules-right": [ "group/volume", "upower", "bluetooth", "network", "cpu", "memory"],
     "hyprland/window": {
         "max-length": 50
     },
@@ -15,13 +15,13 @@
             "system": "⏻"
         }
     },
-    "battery": {
-        "interval": 1,
-        "format": "{capacity}% {icon}",
+    "upower": {
+        "format": "{percentage} {icon}",
         "format-icons": {
             "default": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
             "charging": ["󰢟", "󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"]
         },
+        "hide-if-empty": false,
     },
     "bluetooth": {
       "format": "",
