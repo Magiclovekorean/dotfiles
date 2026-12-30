@@ -1,6 +1,12 @@
 {
   description = "My NixOS flake";
 
+  # Binary cache for t3code (from rodeyseijkens/t3code-nix flake)
+  nixConfig = {
+    extra-substituters = ["https://nix-t3code.cachix.org"];
+    extra-trusted-public-keys = ["nix-t3code.cachix.org-1:3mn7I8R+lGi6NZfsVJl17eCOBOm0ukA79cGtuzUDqo8="];
+  };
+
   inputs = {
     nixpkgs = {
       url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -42,7 +48,6 @@
 
     t3code-nix = {
       url = "github:rodeyseijkens/t3code-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
 
   };
