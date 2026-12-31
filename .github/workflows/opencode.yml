@@ -92,12 +92,14 @@ jobs:
           set -euo pipefail
           echo "Pre-run sweep of non-allowlisted comments on #${ISSUE_NUMBER}"
           # Re-check the CURRENT labels: the event payload may be stale if the
-          # label was removed between queue time and now. Run `gh api` outside
-          # the `if`, so a non-zero exit (API/network error) aborts the script
-          # under `set -e` instead of being mistaken for "label absent".
-          label_result="$(gh api "repos/${REPO}/issues/${ISSUE_NUMBER}/labels" \
-            --jq 'any(.[]; .name == "failed-workflow")')"
-          if [ "${label_result}" != "true" ]; then
+          # label was removed between queue time and now. Use --paginate to
+          # read ALL label pages (an issue can have >1 page of labels). Run
+          # `gh api` outside the `if`, so a non-zero exit (API/network error)
+          # aborts the script under `set -e` instead of being mistaken for
+          # "label absent".
+          label_names="$(gh api --paginate "repos/${REPO}/issues/${ISSUE_NUMBER}/labels" \
+            --jq '.[].name')"
+          if ! grep -qx 'failed-workflow' <<< "${label_names}"; then
             echo "Issue #${ISSUE_NUMBER} no longer has the 'failed-workflow' label; skipping sweep."
             exit 0
           fi
