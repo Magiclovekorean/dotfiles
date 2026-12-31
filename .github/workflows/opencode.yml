@@ -10,6 +10,8 @@ jobs:
     # Admit `issue_comment` events on pull requests (github.event.issue.pull_request
     # is present) alongside `pull_request_review_comment`, so manually labeling a
     # PR `failed-workflow` does not change its trigger behavior.
+    # On `failed-workflow` issues, only allowlisted authors (Magiclovekorean,
+    # github-actions[bot]) may trigger @opencode.
     if: >-
       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
       (contains(github.event.comment.body, '@opencode') ||
@@ -18,6 +20,7 @@ jobs:
         github.event_name == 'pull_request_review_comment' ||
         !contains(github.event.issue.labels.*.name, 'failed-workflow') ||
         github.event.comment.user.login == 'Magiclovekorean' ||
+        github.event.comment.user.login == 'github-actions[bot]' ||
         github.event.issue.pull_request
       )
     runs-on: ubuntu-22.04

@@ -53,7 +53,7 @@ jobs:
           - Started: ${RUN_CREATED_AT}
           - Conclusion: ${RUN_CONCLUSION}
 
-          **Comment policy for this issue:** Only `Magiclovekorean` and `github-actions[bot]` may comment on this issue. Comments from any other author will be automatically deleted by the guard workflow (`guard-failed-workflow-comments.yml`) and will not reach any agent.
+          **Comment policy for this issue:** Only \`Magiclovekorean\` and \`github-actions[bot]\` may comment on this issue. Comments from any other author will be automatically deleted by the guard workflow (\`guard-failed-workflow-comments.yml\`) and will not reach any agent.
           EOF
           )
 
