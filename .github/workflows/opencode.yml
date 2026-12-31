@@ -7,10 +7,22 @@ on:
 
 jobs:
   opencode-response:
+    # Admit `issue_comment` events on pull requests (github.event.issue.pull_request
+    # is present) alongside `pull_request_review_comment`, so manually labeling a
+    # PR `failed-workflow` does not change its trigger behavior.
+    # On `failed-workflow` issues, only allowlisted authors (Magiclovekorean,
+    # github-actions[bot]) may trigger @opencode.
     if: >-
       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
       (contains(github.event.comment.body, '@opencode') ||
-       contains(github.event.comment.body, '@oc'))
+       contains(github.event.comment.body, '@oc')) &&
+      (
+        github.event_name == 'pull_request_review_comment' ||
+        !contains(github.event.issue.labels.*.name, 'failed-workflow') ||
+        github.event.comment.user.login == 'Magiclovekorean' ||
+        github.event.comment.user.login == 'github-actions[bot]' ||
+        github.event.issue.pull_request
+      )
     runs-on: ubuntu-22.04
     # Cap hangs without cutting off slow free-model retries or Nix eval/builds
     # (GitHub's default is 360 minutes).
@@ -63,6 +75,55 @@ jobs:
         run: |
           git config --global user.name "opencode-agent[bot]"
           git config --global user.email "opencode-agent[bot]@users.noreply.github.com"
+
+      # OpenCode's `github run` fetches ALL issue comments when building its
+      # prompt, without filtering by author. A non-allowlisted comment that is
+      # still present at fetch time enters the agent's context even though the
+      # guard workflow deletes it afterwards. So on `failed-workflow` issues,
+      # sweep non-allowlisted comments BEFORE OpenCode runs; if the sweep fails
+      # (non-404), abort so undeleted comments never reach the agent.
+      - name: Sweep non-allowlisted comments on this issue
+        if: >-
+          github.event_name == 'issue_comment' &&
+          !github.event.issue.pull_request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Pre-run sweep of non-allowlisted comments on #${ISSUE_NUMBER}"
+          # Re-check the CURRENT labels: the event payload may be stale if the
+          # label was removed between queue time and now. Use --paginate to
+          # read ALL label pages (an issue can have >1 page of labels). Run
+          # `gh api` outside the `if`, so a non-zero exit (API/network error)
+          # aborts the script under `set -e` instead of being mistaken for
+          # "label absent".
+          label_names="$(gh api --paginate "repos/${REPO}/issues/${ISSUE_NUMBER}/labels" \
+            --jq '.[].name')"
+          if ! grep -qx 'failed-workflow' <<< "${label_names}"; then
+            echo "Issue #${ISSUE_NUMBER} no longer has the 'failed-workflow' label; skipping sweep."
+            exit 0
+          fi
+          # Snapshot all IDs before deleting anything: deleting while fetching
+          # paginated pages shifts offsets and skips comments on later pages.
+          ids="$(gh api --paginate "repos/${REPO}/issues/${ISSUE_NUMBER}/comments?per_page=100" \
+            --jq '.[] | select(.user.login != "Magiclovekorean" and .user.login != "github-actions[bot]") | .id')"
+          while IFS= read -r id; do
+            if [ -z "${id}" ]; then
+              continue
+            fi
+            echo "Deleting non-allowlisted comment ${id} on #${ISSUE_NUMBER}"
+            if ! err="$(gh api -X DELETE "repos/${REPO}/issues/comments/${id}" 2>&1)"; then
+              if printf '%s' "${err}" | grep -q 'HTTP 404'; then
+                echo "Comment ${id} was already deleted by a concurrent run (404); skipping."
+              else
+                echo "::error::Failed to delete comment ${id} on #${ISSUE_NUMBER}: ${err}"
+                exit 1
+              fi
+            fi
+          done <<< "${ids}"
 
       # GITHUB_TOKEN/GH_TOKEN are kept in the step env so `gh` and `git push`
       # work in the agent's shell. PROMPT is left unset so `opencode github run`

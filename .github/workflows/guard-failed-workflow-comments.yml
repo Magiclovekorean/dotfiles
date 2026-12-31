@@ -1,0 +1,78 @@
+name: Guard failed-workflow issue comments
+
+# Only Magiclovekorean and github-actions[bot] may comment on issues labeled
+# `failed-workflow`. Comments from anyone else are deleted (not hidden, since
+# `opencode github run` still reads minimized comments via the GraphQL API).
+# Labels can only be applied by users with triage/write access, so strangers
+# cannot opt their own issues into or out of this guard.
+on:
+  issue_comment:
+    types: [created, edited]
+  issues:
+    types: [labeled]
+
+permissions:
+  issues: write
+
+jobs:
+  guard:
+    if: >-
+      ${{
+        !github.event.issue.pull_request &&
+        (
+          (
+            github.event_name == 'issue_comment' &&
+            contains(github.event.issue.labels.*.name, 'failed-workflow')
+          ) ||
+          (
+            github.event_name == 'issues' &&
+            github.event.action == 'labeled' &&
+            github.event.label.name == 'failed-workflow'
+          )
+        )
+      }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      # No `concurrency` group on purpose: GitHub keeps only one pending run per
+      # group and cancels older pending runs even with cancel-in-progress: false.
+      # Instead, every run sweeps ALL non-allowlisted comments on the issue, so
+      # concurrent runs are idempotent and a superseded comment is never stranded.
+      - name: Delete non-allowlisted comments on this issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          echo "Sweeping comments on #${ISSUE_NUMBER} (allowlist: Magiclovekorean, github-actions[bot])."
+          # Check the CURRENT labels: the event payload may be stale if the
+          # label was removed between queue time and this run. Use --paginate
+          # to read ALL label pages (an issue can have >1 page of labels).
+          # Run `gh api` outside the `if`, so a non-zero exit (API/network
+          # error) aborts the script under `set -e` instead of being mistaken
+          # for "label absent".
+          label_names="$(gh api --paginate "repos/${REPO}/issues/${ISSUE_NUMBER}/labels" \
+            --jq '.[].name')"
+          if ! grep -qx 'failed-workflow' <<< "${label_names}"; then
+            echo "Issue #${ISSUE_NUMBER} no longer has the 'failed-workflow' label; skipping sweep."
+            exit 0
+          fi
+          # Snapshot all IDs before deleting anything: deleting while fetching
+          # paginated pages shifts offsets and skips comments on later pages.
+          ids="$(gh api --paginate "repos/${REPO}/issues/${ISSUE_NUMBER}/comments?per_page=100" \
+            --jq '.[] | select(.user.login != "Magiclovekorean" and .user.login != "github-actions[bot]") | .id')"
+          while IFS= read -r id; do
+            if [ -z "${id}" ]; then
+              continue
+            fi
+            echo "Deleting non-allowlisted comment ${id} on #${ISSUE_NUMBER}"
+            if ! err="$(gh api -X DELETE "repos/${REPO}/issues/comments/${id}" 2>&1)"; then
+              if printf '%s' "${err}" | grep -q 'HTTP 404'; then
+                echo "Comment ${id} was already deleted by a concurrent run (404); skipping."
+              else
+                echo "::error::Failed to delete comment ${id} on #${ISSUE_NUMBER}: ${err}"
+                exit 1
+              fi
+            fi
+          done <<< "${ids}"

@@ -13,7 +13,8 @@ jobs:
       ${{ github.event.workflow_run.conclusion == 'failure' &&
           github.event.workflow_run.name != 'Diagnose failed github action' &&
           github.event.workflow_run.name != 'Make @opencode available on comments on pull requests and issues' &&
-          github.event.workflow_run.name != 'Open PR for Opencode branch' }}
+          github.event.workflow_run.name != 'Open PR for Opencode branch' &&
+          github.event.workflow_run.name != 'Guard failed-workflow issue comments' }}
     runs-on: ubuntu-22.04
     permissions:
       contents: read
@@ -51,6 +52,8 @@ jobs:
           - Commit: ${RUN_HEAD_SHA}
           - Started: ${RUN_CREATED_AT}
           - Conclusion: ${RUN_CONCLUSION}
+
+          **Comment policy for this issue:** Only \`Magiclovekorean\` and \`github-actions[bot]\` may comment on this issue. Comments from any other author will be automatically deleted by the guard workflow (\`guard-failed-workflow-comments.yml\`) and will not reach any agent.
           EOF
           )
 
