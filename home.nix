@@ -369,6 +369,12 @@ in {
       "npm:pi-lmstudio@1.5.0"
       "npm:pi-plan@0.2.0"
     ];
+    # Explicitly include prompt subdirectories (Pi's loader only scans
+    # ~/.pi/agent/prompts/*.md by default, not subdirectories).
+    settings.prompts = [
+      "~/.pi/agent/prompts/agents/"
+      "~/.pi/agent/prompts/commands/"
+    ];
   };
 
   # Spotify via spicetify-nix (patched build). Hides the Home page's shelves
