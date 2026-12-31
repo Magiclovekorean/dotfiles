@@ -82,8 +82,7 @@ jobs:
       - name: Sweep non-allowlisted comments on this issue
         if: >-
           github.event_name == 'issue_comment' &&
-          !github.event.issue.pull_request &&
-          contains(github.event.issue.labels.*.name, 'failed-workflow')
+          !github.event.issue.pull_request
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
