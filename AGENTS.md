@@ -39,17 +39,10 @@ NixOS dotfiles flake (single `x86_64-linux` system per host, home-manager as a N
 - `home/config/hypr` uses `hyprland.lua` (not `hyprland.conf`). The nvim namespace `magictt.core` is unrelated to the account name.
 - Branches: work on `main`; `origin/arch` is legacy Arch + `stow` dotfiles, reference only.
 - **New feature/bugfix branches: always create a new branch and use a git worktree** (e.g. `git worktree add ../dotfiles-<branch> <branch>` or `workmux`/`opencode.worktree_create`). This keeps the main working directory on `main` and avoids disrupting the current session. Delete the worktree when done.
-- **Session workflow for ALL agents (T3 Code, Claude Code, pi, etc.):** when starting work on a branch, **automatically move the session to the worktree** for that branch. The diff panel, file ops, and commands all run from the worktree directory.
-  - **Universal launcher:** `bin/worktree-session <branch> [agent] [args...]` — creates/finds the worktree and launches the agent with it as cwd.
-    - `opencode` → outputs JSON for `tools.opencode.session.move` (use from OpenCode)
-    - `claude` → launches `claude` CLI in worktree
-    - `pi` → launches `pi` agent in worktree
-    - `shell`/`zsh`/`bash` → interactive shell in worktree
-    - `t3-thread` → new T3 Code thread in worktree
-    - `<any-command>` → runs command in worktree
-    - *(no agent)* → prints worktree path for manual use
-  - **OpenCode-only helper:** `bin/worktree-session-opencode <branch>` — outputs JSON for `tools.opencode.session.move({ directory: "..." })`.
-  - The worktree IS the project root for that branch. Worktrees live at `../dotfiles-worktrees/<branch>/`.
+- **T3 Code worktree workflow:**
+  - **New thread in worktree:** In T3 Code, create a new thread with `workspaceStrategy: "worktree"` (or use the UI branch picker). The thread starts in the worktree — diff panel, file ops, and commands run from the branch checkout.
+  - **Move existing thread:** In T3 Code UI, use Command Palette → "Handoff to worktree" (or thread menu ⋯ → Handoff) and pick the branch. This moves the current thread's session to the worktree.
+  - Worktrees are created at `../dotfiles-worktrees/<branch>/` (outside the repo). The main checkout at `~/Desktop/repos/dotfiles` stays on `main`.
 - **Consider opening a GitHub issue** for the feature/bugfix if one doesn't exist. Reference it in the branch name (e.g. `fix/123-battery-module`) and in commits with `Closes #123` to auto-close on push.
 - `tmp/` is gitignored scratch space. Working tree may have uncommitted changes — check `git status`.
 
