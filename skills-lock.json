@@ -15,6 +15,11 @@
       "source": "anthropics/skills",
       "sourceType": "autoskills-registry",
       "computedHash": "a4e6516a601f72ffd8bcd0d64609e8ba724d2ce92569a059a6890a5caadf072b"
+    },
+    "socratic-tutor": {
+      "source": "janestreet/agent_skills",
+      "sourceType": "github",
+      "computedHash": "49a7f3699b58776235efb2d1349dc9f3567f1875837d34ec8e26cc2522f93ccd"
     }
   }
 }
