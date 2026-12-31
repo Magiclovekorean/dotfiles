@@ -73,14 +73,7 @@
   dotfiles = "${config.home.homeDirectory}/Desktop/repos/dotfiles/home/config";
   create_symlink = path: config.lib.file.mkOutOfStoreSymlink path;
   bin_dir = ".local/bin";
-  claude_dir = "${config.home.homeDirectory}/Desktop/repos/dotfiles/home/claude";
   dotfiles_root = "${config.home.homeDirectory}/Desktop/repos/dotfiles";
-  better_claude = pkgs.fetchFromGitHub {
-    owner = "midudev";
-    repo = "better-claude";
-    rev = "5abacf0ff67a0f6e343a400d7953f78afba57017";
-    hash = "sha256-hc+tyN34s+iqXgDzUNJBS04khZY7+bbwG95RW4SLRyw=";
-  };
 
   # DeepLearning.AI MCP Server (dlai-mcp) — built from source
   dlai_mcp = pkgs.python3Packages.buildPythonPackage {
@@ -104,28 +97,6 @@
       playwright
     ];
   };
-  # Claude Code keeps runtime state in ~/.claude, so link each agent/command file
-  # instead of the whole directory.
-  claude_links = sub:
-    builtins.listToAttrs (map (name: {
-      name = ".claude/${sub}/${name}";
-      value.source = create_symlink "${claude_dir}/${sub}/${name}";
-    }) (builtins.attrNames (builtins.readDir ./home/claude/${sub})));
-
-  # pi has no native agents, so the Claude agents and commands are reused as
-  # prompt templates (/code-qa, /autocommit, ...). pi only substitutes
-  # $ARGUMENTS where a template names it, so files without it get a generated
-  # copy that appends the request; the Claude originals stay unchanged.
-  pi_prompt_links = sub:
-    builtins.listToAttrs (map (name: let
-      text = builtins.readFile ./home/claude/${sub}/${name};
-    in {
-      name = ".pi/agent/prompts/${name}";
-      value.source =
-        if lib.hasInfix "$ARGUMENTS" text
-        then create_symlink "${claude_dir}/${sub}/${name}"
-        else pkgs.writeText name (text + "\n\n## Request\n\n$ARGUMENTS\n");
-    }) (builtins.attrNames (builtins.readDir ./home/claude/${sub})));
 in {
   home.username = username;
   home.homeDirectory = "/home/${username}";
@@ -357,10 +328,6 @@ in {
       target = "${bin_dir}/${name}";
       executable = true;
     }) (builtins.readDir ./bin)
-    // claude_links "agents"
-    // claude_links "commands"
-    // pi_prompt_links "agents"
-    // pi_prompt_links "commands"
     // {".pi/agent/extensions/exa-always-on.ts".source = create_symlink "${dotfiles_root}/home/pi/extensions/exa-always-on.ts";}
     # pi reads MCP servers ONLY from ~/.pi/agent/mcp.json (and project
     # .pi/mcp.json) — it ignores ~/.config/mcp/mcp.json, so programs.mcp alone
@@ -413,35 +380,6 @@ in {
   };
 
   programs.obs-studio.enable = true;
-
-  # mutableSettings merges these keys into the writable ~/.claude/settings.json
-  # at activation instead of linking it read-only from the store, so /model and
-  # /config can still write to it. Keys not declared here (the gateway token in
-  # `env`, model, theme, other enabledPlugins) are left untouched and never enter
-  # git or the store. Don't declare secrets or model/theme here: declared values
-  # win (so `tui` below is pinned and /config can't keep a different value).
-  # The better-claude mods come from the pinned `marketplaces` entry and are
-  # enabled through `enabledPlugins`, which merges with the existing entries.
-  programs.claude-code = {
-    enable = true;
-    mutableSettings = true;
-    configDir = "${config.home.homeDirectory}/.claude";
-    # Merge shared programs.mcp servers (dlai, chrome-devtools) into Claude as
-    # a generated plugin.
-    enableMcpIntegration = true;
-    marketplaces.better-claude = better_claude;
-    settings = {
-      enabledPlugins = {
-        "context-meter@better-claude" = true;
-        "commit@better-claude" = true;
-        "time-machine@better-claude" = true;
-      };
-      statusLine = {
-        type = "command";
-        command = "${config.home.homeDirectory}/${bin_dir}/claude-statusline";
-      };
-    };
-  };
 
   programs.waybar = {
     enable = true;
@@ -646,8 +584,7 @@ in {
   };
 
   # Shared MCP servers — single source of truth, written to
-  # ~/.config/mcp/mcp.json. opencode (enableMcpIntegration, flat entries) and
-  # Claude Code (enableMcpIntegration, generated plugin .mcp.json) merge it in;
+  # ~/.config/mcp/mcp.json. opencode (enableMcpIntegration, flat entries) merges it in;
   # pi can't read that file (see the mirror in home.file above).
   programs.mcp = {
     enable = true;

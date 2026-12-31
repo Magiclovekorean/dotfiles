@@ -9,17 +9,11 @@ return{
             local cwd = vim.uv.cwd() or "/tmp"
             local basename = vim.fs.basename(cwd)
 			_99.setup({
-                -- provider = _99.Providers.ClaudeCodeProvider,  -- default: OpenCodeProvider
 			logger = {
 					level = _99.DEBUG,
 					path = "/tmp/" .. basename .. ".99.debug",
 					print_on_error = true,
 				},
-                -- When setting this to something that is not inside the CWD tools
-                -- such as claude code or opencode will have permission issues
-                -- and generation will fail refer to tool documentation to resolve
-                -- https://opencode.ai/docs/permissions/#external-directories
-                -- https://code.claude.com/docs/en/permissions#read-and-edit
                 tmp_dir = "./tmp",
 
                 --- Completions: #rules and @files in the prompt buffer
