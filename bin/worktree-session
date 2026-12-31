@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# worktree-session <branch> [agent] [args...]
+#
+# Creates/finds the worktree for <branch> and launches the specified agent
+# with that worktree as its working directory.
+#
+# Agents:
+#   opencode      -> calls tools.opencode.session.move (when run from OpenCode)
+#   claude        -> `claude` CLI in worktree dir
+#   pi            -> `pi` CLI in worktree dir
+#   shell/zsh     -> starts interactive shell in worktree dir
+#   t3-thread     -> launches new T3 Code thread in worktree (requires t3 CLI)
+#   <cmd>         -> runs arbitrary command in worktree dir
+#
+# If agent is omitted, prints the worktree path (for manual use).
+
+set -euo pipefail
+
+REPO_ROOT="/home/magictt/Desktop/repos/dotfiles"
+WORKTREE_BASE="${REPO_ROOT}/../dotfiles-worktrees"
+
+branch="${1:-}"
+agent="${2:-}"
+shift 2 || true
+agent_args=("$@")
+
+if [[ -z "${branch}" ]]; then
+  echo "Usage: worktree-session <branch> [agent] [args...]" >&2
+  echo "Agents: opencode, claude, pi, shell, t3-thread, or any command" >&2
+  exit 1
+fi
+
+# Ensure worktree base exists
+mkdir -p "${WORKTREE_BASE}"
+
+worktree_path="${WORKTREE_BASE}/${branch}"
+
+# Create worktree if it doesn't exist
+if [[ ! -d "${worktree_path}" ]]; then
+  echo "Creating worktree for ${branch} at ${worktree_path}" >&2
+  git -C "${REPO_ROOT}" worktree add "${worktree_path}" "${branch}"
+else
+  echo "Using existing worktree: ${worktree_path}" >&2
+  # Ensure it's on the right branch
+  git -C "${worktree_path}" checkout "${branch}" >/dev/null 2>&1 || true
+fi
+
+case "${agent}" in
+  "")
+    # No agent: just print path for manual use
+    echo "${worktree_path}"
+    ;;
+
+  opencode)
+    # When run from OpenCode, move the session
+    # This requires being invoked via tools.opencode.session.move or similar
+    echo "Moving OpenCode session to ${worktree_path}" >&2
+    # The actual move happens via tools.opencode.session.move({ directory: "${worktree_path}" })
+    # This branch just prints the path for the caller to use
+    echo "${worktree_path}"
+    ;;
+
+  claude)
+    echo "Launching Claude Code in ${worktree_path}" >&2
+    exec claude "${agent_args[@]}" --working-directory "${worktree_path}"
+    ;;
+
+  pi)
+    echo "Launching pi agent in ${worktree_path}" >&2
+    exec pi "${agent_args[@]}" --cwd "${worktree_path}"
+    ;;
+
+  shell|zsh|bash)
+    echo "Starting ${agent} in ${worktree_path}" >&2
+    exec "${agent}" -c "cd '${worktree_path}' && exec ${SHELL:-zsh}"
+    ;;
+
+  t3-thread)
+    # Launch a new T3 Code thread in the worktree
+    echo "Launching T3 Code thread in ${worktree_path}" >&2
+    exec t3 thread create --cwd "${worktree_path}" "${agent_args[@]}"
+    ;;
+
+  *)
+    # Arbitrary command
+    echo "Running: ${agent} ${agent_args[*]} in ${worktree_path}" >&2
+    exec env -C "${worktree_path}" "${agent}" "${agent_args[@]}"
+    ;;
+esac
