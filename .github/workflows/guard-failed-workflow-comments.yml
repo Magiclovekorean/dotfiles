@@ -74,3 +74,14 @@ jobs:
               fi
             fi
           done <<< "${ids}"
+
+          # Announce comment removal (posted only when the delete step succeeded)
+          - name: Announce comment removal
+            if: success()
+            env:
+              GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              REPO: ${{ github.repository }}
+              ISSUE_NUMBER: ${{ github.event.issue.number }}
+            run: |
+              set -euo pipefail
+              gh issue comment "${ISSUE_NUMBER}" --repo "${REPO}" --body "⚠️ Comments from non‑allowlisted users will be removed shortly."
