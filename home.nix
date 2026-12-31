@@ -329,6 +329,14 @@ in {
       executable = true;
     }) (builtins.readDir ./bin)
     // {".pi/agent/extensions/exa-always-on.ts".source = create_symlink "${dotfiles_root}/home/pi/extensions/exa-always-on.ts";}
+    // builtins.listToAttrs (map (name: {
+      name = ".pi/agent/prompts/agents/${name}";
+      value.source = create_symlink "${dotfiles_root}/home/pi/prompts/agents/${name}";
+    }) (builtins.attrNames (builtins.readDir ./home/pi/prompts/agents)))
+    // builtins.listToAttrs (map (name: {
+      name = ".pi/agent/prompts/commands/${name}";
+      value.source = create_symlink "${dotfiles_root}/home/pi/prompts/commands/${name}";
+    }) (builtins.attrNames (builtins.readDir ./home/pi/prompts/commands)))
     # pi reads MCP servers ONLY from ~/.pi/agent/mcp.json (and project
     # .pi/mcp.json) — it ignores ~/.config/mcp/mcp.json, so programs.mcp alone
     # doesn't reach it (verified with pi 1.10.0: docs/mcp.md and `pi mcp list`).
