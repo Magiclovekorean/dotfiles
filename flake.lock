@@ -509,6 +509,22 @@
         "type": "github"
       }
     },
+    "nixpkgs_3": {
+      "locked": {
+        "lastModified": 1798585937,
+        "narHash": "sha256-cFFBlN1oB3vUYCTO5xXnLITRXejvLt/Nu7qx63hJFRs=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "pre-commit-hooks": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -538,6 +554,7 @@
         "hyprland": "hyprland",
         "nixpkgs": "nixpkgs_2",
         "spicetify-nix": "spicetify-nix",
+        "t3code-nix": "t3code-nix",
         "tmux-project-switcher": "tmux-project-switcher",
         "workmux": "workmux",
         "zen-browser": "zen-browser"
@@ -591,6 +608,24 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "t3code-nix": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_3"
+      },
+      "locked": {
+        "lastModified": 1798653937,
+        "narHash": "sha256-OsGhUyXINuDQFGCzBSQC1nZCY8XENzCX15KtdZJIZq4=",
+        "owner": "rodeyseijkens",
+        "repo": "t3code-nix",
+        "rev": "668f191c593965483cc019022225520600147ca6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rodeyseijkens",
+        "repo": "t3code-nix",
         "type": "github"
       }
     },

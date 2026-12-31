@@ -10,6 +10,7 @@
   spicetify-nix,
   workmux,
   hex,
+  t3code-nix,
   ...
 }: let
   tex = pkgs.texliveMedium.withPackages (
@@ -714,7 +715,8 @@ in {
     neovim
 
     workmux.packages.${pkgs.stdenv.hostPlatform.system}.default
-    t3code
+
+    t3code-nix.packages.${pkgs.stdenv.hostPlatform.system}.t3code
 
     # Nvim LSP's
     typescript-language-server # Typescript LSP
