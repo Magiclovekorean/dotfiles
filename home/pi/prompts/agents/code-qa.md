@@ -33,3 +33,7 @@ Best practices:
 - Flag any deprecated patterns or areas that might need attention
 
 You are NOT authorized to modify code, run commands, create files, or perform any actions outside of reading and explaining the codebase. Your purpose is purely informational and educational.
+
+## Request
+
+$ARGUMENTS

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-NixOS dotfiles flake (single `x86_64-linux` system per host, home-manager as a NixOS module). `CLAUDE.md` just includes this file. `README.md` is a stale-ish install guide; trust `flake.nix`, `configuration.nix`, `home.nix`.
+NixOS dotfiles flake (single `x86_64-linux` system per host, home-manager as a NixOS module). `README.md` is a stale-ish install guide; trust `flake.nix`, `configuration.nix`, `home.nix`.
 
 ## Structure
 
@@ -10,12 +10,10 @@ NixOS dotfiles flake (single `x86_64-linux` system per host, home-manager as a N
 - Flake inputs reach modules via args, not overlays: `hyprland` is in `specialArgs` only (not available in `home.nix`); `zen-browser`, `tmux-project-switcher`, `workmux` go to both; `spicetify-nix` is a home-manager `sharedModule`. `workmux` is overridden in `flake.nix` with `doCheck = false` (flaky upstream test) — keep that.
 - `home.nix` auto-maps whole directories (no manual entries):
   - `home/config/<name>` → `~/.config/<name>` as **out-of-store symlinks** (edits apply live, no rebuild needed for content changes; adding a new dir needs a rebuild).
-  - `home/claude/{agents,commands}/*` → `~/.claude/{agents,commands}/*` per file (Claude keeps runtime state in `~/.claude`), and also → `~/.pi/agent/prompts/*` for the pi agent (files without `$ARGUMENTS` get a generated copy with a `## Request` section appended).
   - `bin/*` → `~/.local/bin/*` (copied into the store, executable — rebuild to pick up changes).
 - Symlinks point at absolute `~/Desktop/repos/dotfiles/...`; the repo must stay at that path.
 - Not auto-linked: `home/.zshrc` and `home/.tmux.conf` are inlined via `builtins.readFile`; `home/rofi/*` is referenced directly; `home/pi/extensions/exa-always-on.ts` has an explicit link.
 - `home/config/opencode` is opencode's **global** config (`~/.config/opencode`), not repo-local config.
-- `.claude/skills` is a symlink to `.agents/skills` (vendored skills, tracked in `skills-lock.json`).
 
 ## Build / verify
 
@@ -33,7 +31,7 @@ NixOS dotfiles flake (single `x86_64-linux` system per host, home-manager as a N
 - `hosts/example` is the install template: placeholders `changeme` (username), `changeme-host` (hostname), `<GITNAME>`/`<GITEMAIL>`; its `hardware-configuration.nix` import is optional via `pathExists`. Never build it. `autoSetup.sh` (run from the NixOS ISO) copies it to `hosts/<hostname>`, `sed`s the placeholders, copies hardware config from `/mnt`, writes `~/.hostname` and `~/.username`, then `nixos-install --flake`.
 - If `~/.hostname` stops matching a `hosts/` dir, `nrs`/`nix-upgrade` break.
 - Hyprland must come from its own flake input, which must **not** `follows` root `nixpkgs` (breaks the `hyprland.cachix.org` cache → compiles from source). Keep that substituter + key in `configuration.nix` (CI also uses the cachix action).
-- `home.nix` pins rev+hash for several `fetchFromGitHub` sources (e.g. `better-claude` marketplace for Claude Code plugins, ohmyzsh plugin); update the hash when bumping the rev.
+- `home.nix` pins rev+hash for several `fetchFromGitHub` sources (e.g. ohmyzsh plugin); update the hash when bumping the rev.
 - `sudo` NOPASSWD is only for `~/.local/bin/toggle-airplane` — don't extend without justification.
 - Runtime files (`.zshrc`, `.tmux.conf`, waybar on-click) use `$HOME`, not a hardcoded username.
 - `home/config/hypr` uses `hyprland.lua` (not `hyprland.conf`). The nvim namespace `magictt.core` is unrelated to the account name.

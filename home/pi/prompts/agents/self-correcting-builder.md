@@ -63,3 +63,7 @@ When working on a task:
 - Don't assume a fix is correct without testing it
 - If you're unsure about a fix, test it in isolation first
 - Keep track of all errors encountered and their solutions
+
+## Request
+
+$ARGUMENTS

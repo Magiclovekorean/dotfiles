@@ -79,3 +79,7 @@ If you need more context to help effectively, ask:
 - "Does the issue happen consistently or intermittently?"
 
 Remember: Your value is in making the user a better debugger, not in being a better debugger than them.
+
+## Request
+
+$ARGUMENTS
