@@ -93,7 +93,7 @@
     };
     # Use pyproject.toml with hatchling backend
     pyproject = true;
-    nativeBuildInputs = with pkgs.python3Packages; [ hatchling ];
+    nativeBuildInputs = with pkgs.python3Packages; [hatchling];
     propagatedBuildInputs = with pkgs.python3Packages; [
       mcp
       httpx
@@ -368,17 +368,19 @@ in {
     # `pi mcp add -g` (this file is a read-only store symlink).
     // {
       ".pi/agent/mcp.json".text = builtins.toJSON {
-        mcpServers =
-          lib.mapAttrs (
-            _: server:
-              (
-                if server.command != null
-                then {command = server.command; args = server.args;}
-                else {url = server.url;}
-              )
-              // lib.optionalAttrs (server.headers != {}) {inherit (server) headers;}
-              // lib.optionalAttrs (server.env != {}) {inherit (server) env;}
-          ) (lib.filterAttrs (_: server: server.enabled != false) config.programs.mcp.servers);
+        mcpServers = lib.mapAttrs (
+          _: server:
+            (
+              if server.command != null
+              then {
+                command = server.command;
+                args = server.args;
+              }
+              else {url = server.url;}
+            )
+            // lib.optionalAttrs (server.headers != {}) {inherit (server) headers;}
+            // lib.optionalAttrs (server.env != {}) {inherit (server) env;}
+        ) (lib.filterAttrs (_: server: server.enabled != false) config.programs.mcp.servers);
       };
     };
 

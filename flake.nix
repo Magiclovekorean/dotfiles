@@ -39,7 +39,6 @@
       url = "github:anomalyco/hex";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
   };
 
   outputs = {
