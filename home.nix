@@ -11,6 +11,7 @@
   workmux,
   hex,
   t3code-nix,
+  llm-agents,
   ...
 }: let
   tex = pkgs.texliveMedium.withPackages (
@@ -740,6 +741,33 @@ in {
         cp completion/_zscroll $out/share/zsh/site-functions/_zscroll
       '';
     })
+
+    # Orca ADE (stablyai/orca) — Agent Development Environment for running a
+    # fleet of parallel coding agents. Sourced from numtide/llm-agents.nix
+    # (no-follows input, pre-built from cache.numtide.com) because nixpkgs'
+    # `orca` is the unrelated GNOME screen reader. CLI: Settings →
+    # Experimental → CLI → toggle, then `orca status --json`.
+    (llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.orca.overrideAttrs (old: {
+      # Upstream's autoPatchelf reaches resources/agent-browser-*, so its bytes
+      # no longer match `browserSha256` in resources/orcad-template/
+      # orcad-template.json; Orca hashes that file before uploading its server
+      # to an SSH host and aborts with "linux-x64-glibc browser checksum
+      # mismatch". Snapshot the agent-browser payloads in preFixup, let the
+      # full upstream autoPatchelf run, then restore the pristine bytes.
+      preFixup = ''
+        for browser in "$out"/lib/Orca/resources/agent-browser-*; do
+          [ -e "$browser" ] || continue
+          cp -a "$browser" "$NIX_BUILD_TOP/pristine-$(basename "$browser")"
+        done
+      '';
+      postFixup = (old.postFixup or "") + ''
+        for browser in "$out"/lib/Orca/resources/agent-browser-*; do
+          [ -e "$browser" ] || continue
+          rm -rf "$browser"
+          cp -a "$NIX_BUILD_TOP/pristine-$(basename "$browser")" "$browser"
+        done
+      '';
+    }))
 
     qt5.qtwayland
     qt6.qtwayland

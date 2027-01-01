@@ -1,15 +1,26 @@
 {
   description = "My NixOS flake";
 
-  # Binary cache for t3code (from rodeyseijkens/t3code-nix flake)
+  # Binary caches: t3code (from rodeyseijkens/t3code-nix) and llm-agents
+  # (numtide/llm-agents.nix — pre-built from cache.numtide.com; follows would
+  # break the cache).
   nixConfig = {
-    extra-substituters = ["https://nix-t3code.cachix.org"];
-    extra-trusted-public-keys = ["nix-t3code.cachix.org-1:3mn7I8R+lGi6NZfsVJl17eCOBOm0ukA79cGtuzUDqo8="];
+    extra-substituters = ["https://cache.numtide.com" "https://nix-t3code.cachix.org"];
+    extra-trusted-public-keys = [
+      "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+      "nix-t3code.cachix.org-1:3mn7I8R+lGi6NZfsVJl17eCOBOm0ukA79cGtuzUDqo8="
+    ];
   };
 
   inputs = {
     nixpkgs = {
       url = "github:NixOS/nixpkgs/nixos-unstable";
+    };
+
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
+      # no-follows on nixpkgs: this flake ships its own nixpkgs-unstable pin and
+      # pre-built binaries from cache.numtide.com; follows would break the cache.
     };
 
     home-manager = {
@@ -63,6 +74,7 @@
     workmux,
     hex,
     t3code-nix,
+    llm-agents,
     ...
   }: let
     lib = nixpkgs.lib;
@@ -92,7 +104,7 @@
         system = "x86_64-linux";
 
         specialArgs = {
-          inherit zen-browser hyprland tmux-project-switcher workmuxNoTests hex t3code-nix;
+          inherit zen-browser hyprland tmux-project-switcher workmuxNoTests hex t3code-nix llm-agents;
           workmux = workmuxNoTests;
           inherit username gitName gitEmail;
         };
@@ -114,7 +126,7 @@
               ];
 
               extraSpecialArgs = {
-                inherit zen-browser tmux-project-switcher spicetify-nix workmuxNoTests hex t3code-nix;
+                inherit zen-browser tmux-project-switcher spicetify-nix workmuxNoTests hex t3code-nix llm-agents;
                 workmux = workmuxNoTests;
                 inherit username gitName gitEmail;
               };
