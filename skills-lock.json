@@ -1,25 +1,10 @@
 {
   "version": 1,
   "skills": {
-    "accessibility": {
-      "source": "addyosmani/web-quality-skills",
-      "sourceType": "autoskills-registry",
-      "computedHash": "70dbd3706828bb1e4c6bc180bca61dcef4c44a5c16e85eb4d2c27955a08596fc"
-    },
-    "bash-defensive-patterns": {
-      "source": "wshobson/agents",
-      "sourceType": "autoskills-registry",
-      "computedHash": "29290b0b0c16543e2c3f68f7632f95304e8b1a9b8bd94fae7140541d4202df4d"
-    },
     "brainstorming": {
       "source": "obra/superpowers",
       "sourceType": "github",
       "computedHash": "69b996440b87c984cf78fa7c9c44da1cd005fb27354100eac08b215b5521a1a0"
-    },
-    "frontend-design": {
-      "source": "anthropics/skills",
-      "sourceType": "autoskills-registry",
-      "computedHash": "2c45aa79e2048ede0c771e5d158e9c1ec69daea2c7d988953bf5b843626645a7"
     },
     "socratic-tutor": {
       "source": "janestreet/agent_skills",
