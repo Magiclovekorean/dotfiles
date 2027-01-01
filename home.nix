@@ -327,55 +327,7 @@ in {
       source = ./bin/${name};
       target = "${bin_dir}/${name}";
       executable = true;
-    }) (builtins.readDir ./bin)
-    // {".pi/agent/extensions/exa-always-on.ts".source = create_symlink "${dotfiles_root}/home/pi/extensions/exa-always-on.ts";}
-    // builtins.listToAttrs (map (name: {
-      name = ".pi/agent/prompts/agents/${name}";
-      value.source = create_symlink "${dotfiles_root}/home/pi/prompts/agents/${name}";
-    }) (builtins.attrNames (builtins.readDir ./home/pi/prompts/agents)))
-    // builtins.listToAttrs (map (name: {
-      name = ".pi/agent/prompts/commands/${name}";
-      value.source = create_symlink "${dotfiles_root}/home/pi/prompts/commands/${name}";
-    }) (builtins.attrNames (builtins.readDir ./home/pi/prompts/commands)))
-    # pi reads MCP servers ONLY from ~/.pi/agent/mcp.json (and project
-    # .pi/mcp.json) — it ignores ~/.config/mcp/mcp.json, so programs.mcp alone
-    # doesn't reach it (verified with pi 1.10.0: docs/mcp.md and `pi mcp list`).
-    # Mirror of the shared programs.mcp servers; edit those, don't use
-    # `pi mcp add -g` (this file is a read-only store symlink).
-    // {
-      ".pi/agent/mcp.json".text = builtins.toJSON {
-        mcpServers =
-          lib.mapAttrs (
-            _: server:
-              (
-                if server.command != null
-                then {command = server.command; args = server.args;}
-                else {url = server.url;}
-              )
-              // lib.optionalAttrs (server.headers != {}) {inherit (server) headers;}
-              // lib.optionalAttrs (server.env != {}) {inherit (server) env;}
-          ) (lib.filterAttrs (_: server: server.enabled != false) config.programs.mcp.servers);
-      };
-    };
-
-  programs.pi-coding-agent = {
-    enable = true;
-    # Writable so pi can save its own state (model choice, `pi install`).
-    mutableSettings = true;
-    # pi installs npm: sources itself on first run, and needs npm to do so.
-    extraPackages = [pkgs.nodejs];
-    settings.packages = [
-      "npm:pi-exa@0.6.1"
-      "npm:pi-lmstudio@1.5.0"
-      "npm:pi-plan@0.2.0"
-    ];
-    # Explicitly include prompt subdirectories (Pi's loader only scans
-    # ~/.pi/agent/prompts/*.md by default, not subdirectories).
-    settings.prompts = [
-      "~/.pi/agent/prompts/agents/"
-      "~/.pi/agent/prompts/commands/"
-    ];
-  };
+    }) (builtins.readDir ./bin);
 
   # Spotify via spicetify-nix (patched build). Hides the Home page's shelves
   # while keeping its header/filter chips. Selectors are unverified against the
