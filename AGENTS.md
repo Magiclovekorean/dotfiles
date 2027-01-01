@@ -12,7 +12,7 @@ NixOS dotfiles flake (single `x86_64-linux` system per host, home-manager as a N
   - `home/config/<name>` → `~/.config/<name>` as **out-of-store symlinks** (edits apply live, no rebuild needed for content changes; adding a new dir needs a rebuild).
   - `bin/*` → `~/.local/bin/*` (copied into the store, executable — rebuild to pick up changes).
 - Symlinks point at absolute `~/Desktop/repos/dotfiles/...`; the repo must stay at that path.
-- Not auto-linked: `home/.zshrc` and `home/.tmux.conf` are inlined via `builtins.readFile`; `home/rofi/*` is referenced directly; `home/pi/extensions/exa-always-on.ts` has an explicit link.
+- Not auto-linked: `home/.zshrc` and `home/.tmux.conf` are inlined via `builtins.readFile`; `home/rofi/*` is referenced directly.
 - `home/config/opencode` is opencode's **global** config (`~/.config/opencode`), not repo-local config.
 
 ## Build / verify

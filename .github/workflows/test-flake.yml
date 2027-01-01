@@ -4,12 +4,8 @@ on:
   workflow_dispatch:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    paths-ignore:
-      - '**.md'
   push:
     branches: [main]
-    paths-ignore:
-      - '**.md'
 
 # A newer commit on the same PR/branch makes the older build pointless
 concurrency:
