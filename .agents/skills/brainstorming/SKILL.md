@@ -284,7 +284,11 @@ so nothing else already staged goes in with it:
 Otherwise, pick a sensible place and say where. Your human partner's
 preferences override both.
 
-**Builder check** (for a project): Not available in this skill; proceed without the builder check. Sort what the builder asks into three piles:
+**Builder check** (for a project): dispatch a fresh subagent with
+`builder-check-prompt.md` in this directory. When you tell your human
+partner you're writing it up, say a reviewer will read it first and you
+may come back once with a few questions. Don't hand over the document
+until the check is back. Sort what the builder asks into three piles:
 
 - **Answered already** by the conversation or the project: put the answer
   in the document.
@@ -347,4 +351,5 @@ Mockups, layouts, diagrams, and side-by-side designs go in the browser.
 Requirements, scope, tradeoffs, and conceptual choices stay in text. A
 question about a UI topic isn't automatically a visual question.
 
-If they accept, Visual companion not available; proceed without it.
+If they accept, read `visual-companion.md` in this directory before
+starting the server.

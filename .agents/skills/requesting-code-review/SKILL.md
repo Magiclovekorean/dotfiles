@@ -26,7 +26,7 @@ Dispatch a code reviewer subagent to catch issues before they cascade. The revie
 
 **1. Get git SHAs:**
 ```bash
-BASE_SHA=$(git rev-parse HEAD~1)  # or: git merge-base origin/main HEAD
+BASE_SHA=$(git merge-base origin/main HEAD)  # or: git merge-base origin/main HEAD
 HEAD_SHA=$(git rev-parse HEAD)
 ```
 
@@ -105,3 +105,7 @@ Then wait for the reviewer's report before proceeding.
 - Request clarification
 
 See template at: [code-reviewer.md](code-reviewer.md)
+
+## Code Review Reception Integration
+
+For completeness, this skill also references the `receiving-code-review` methodology for handling review feedback. See the `receiving-code-review` skill for the full response pattern: verify before implementing, ask before assuming, and prioritize technical correctness over performative agreement.
