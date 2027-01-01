@@ -16,19 +16,19 @@ permissions:
     resource: "*"
     effect: allow
   - action: shell
-    resource: "git diff*"
+    resource: "git diff --stat"
     effect: allow
   - action: shell
-    resource: "git log*"
+    resource: "git diff --name-only"
     effect: allow
   - action: shell
-    resource: "git show*"
+    resource: "git log --name-only"
+    effect: allow
+  - action: shell
+    resource: "git show --stat"
     effect: allow
   - action: shell
     resource: "git status*"
-    effect: allow
-  - action: shell
-    resource: "git branch*"
     effect: allow
   - action: shell
     resource: "git rev-parse*"
