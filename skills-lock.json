@@ -20,6 +20,11 @@
       "source": "janestreet/agent_skills",
       "sourceType": "github",
       "computedHash": "49a7f3699b58776235efb2d1349dc9f3567f1875837d34ec8e26cc2522f93ccd"
+    },
+    "systematic-debugging": {
+      "source": "ChrisWiles/claude-code-showcase",
+      "sourceType": "github",
+      "computedHash": "d9e852d2e11842560f702a91903b403ba31cabc2e39face71d42fb65e5dbf3f5"
     }
   }
 }
