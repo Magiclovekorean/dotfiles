@@ -25,6 +25,11 @@
       "source": "ChrisWiles/claude-code-showcase",
       "sourceType": "github",
       "computedHash": "d9e852d2e11842560f702a91903b403ba31cabc2e39face71d42fb65e5dbf3f5"
+    },
+    "verification-before-completion": {
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "computedHash": "07e72bb5e99c67b54745347e05f8c14cac384cf65b53ead4d26f1b25a2c1b461"
     }
   }
 }
