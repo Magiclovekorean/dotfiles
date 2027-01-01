@@ -187,4 +187,4 @@ If they decline, stay in text and don't offer again unless they raise it.
 
 **Per question, ask: would they understand this better by seeing it?** Mockups, layouts, diagrams, and side-by-side designs go in the browser. Requirements, scope, tradeoffs, and conceptual choices stay in text. A question about a UI topic isn't automatically a visual question.
 
-If they accept, read `visual-companion.md` in this directory before starting the server.
+If they accept, Visual companion not available; proceed without it.
