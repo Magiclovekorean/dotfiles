@@ -39,7 +39,7 @@
     "requesting-code-review": {
       "source": "obra/superpowers (modified: delegates to reviewer subagent)",
       "sourceType": "github",
-      "computedHash": "d08c949c7e70b9c8841da196074aead8c895f6cd13a767e8809c9f2119b3efa6"
+      "computedHash": "1f8de0bd12292bb47cef6699dd8beb45748c699afc807bc5ce4a76d9d8259fc0"
     },
     "receiving-code-review": {
       "source": "obra/superpowers",
@@ -49,7 +49,7 @@
     "writing-plans": {
       "source": "obra/superpowers",
       "sourceType": "github",
-      "computedHash": "8b9dc99f47da6f61983203fe4dc0f47d4ca7bdb75bfe81964b2ccbf3b32e3b3b"
+      "computedHash": "1a813d57a0f96dd6337d21aec8a285f3cda8ae1598419f09083f14bc71ffec69"
     }
   }
 }

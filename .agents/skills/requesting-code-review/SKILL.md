@@ -20,7 +20,7 @@ Dispatch a code reviewer subagent to catch issues before they cascade. The revie
 - Before refactoring (baseline check)
 - After fixing complex bug
 
-**Executing a plan?** superpowers:subagent-driven-development reviews each task with its own task reviewer, and both it and superpowers:executing-plans end with one whole-branch review using the **reviewer** subagent. Follow their review steps; don't add a review of your own after each task.
+**Executing a plan?** A subagent‑driven development workflow reviews each task with its own task reviewer, and both it and an equivalent plan‑execution workflow end with one whole‑branch review using the **reviewer** subagent. Follow the corresponding review steps; don't add a review of your own after each task.
 
 ## How to Request
 
