@@ -30,6 +30,11 @@
       "source": "obra/superpowers",
       "sourceType": "github",
       "computedHash": "07e72bb5e99c67b54745347e05f8c14cac384cf65b53ead4d26f1b25a2c1b461"
+    },
+    "requesting-code-review": {
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "computedHash": "da3855c78827d7c3305289a00463b4fb6ccf2ec9fcb4b996301bad01a58c3875"
     }
   }
 }
