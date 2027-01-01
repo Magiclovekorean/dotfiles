@@ -25,7 +25,7 @@ Dispatch a code reviewer subagent to catch issues before they cascade. The revie
 - Before refactoring (baseline check)
 - After fixing complex bug
 
-**Executing a plan?** superpowers:subagent-driven-development reviews each task with its own task reviewer, and both it and superpowers:executing-plans end with one whole-branch review using [code-reviewer.md](code-reviewer.md). Follow their review steps; don't add a review of your own after each task.
+**Executing a plan?** superpowers:subagent-driven-development reviews each task with its own task reviewer, and both it and superpowers:executing-plans end with one whole-branch review using the `reviewer` subagent. Follow their review steps; don't add a review of your own after each task.
 
 ## How to Request
 
@@ -37,13 +37,27 @@ HEAD_SHA=$(git rev-parse HEAD)
 
 **2. Dispatch code reviewer subagent:**
 
-Dispatch a `general-purpose` subagent, filling the template at [code-reviewer.md](code-reviewer.md)
+Use the `reviewer` subagent with the following context:
 
-**Placeholders:**
-- `[DESCRIPTION]` - Brief summary of what you built
-- `[PLAN_OR_REQUIREMENTS]` - What it should do
-- `[BASE_SHA]` - Starting commit
-- `[HEAD_SHA]` - Ending commit
+```markdown
+## Review Request
+
+**Description:** [DESCRIPTION] - Brief summary of what you built
+**Requirements:** [PLAN_OR_REQUIREMENTS] - What it should do
+**Base SHA:** [BASE_SHA] - Starting commit
+**Head SHA:** [HEAD_SHA] - Ending commit
+
+Review the current changes. Follow the reviewer subagent's process:
+1. Read the complete relevant diff
+2. Read surrounding implementation and related interfaces
+3. Trace important execution paths
+4. Check assumptions against actual code and project requirements
+5. Identify concrete problems
+6. Validate findings against available evidence
+7. Return only actionable findings in severity order
+
+If no genuine issues are found, explicitly report that no actionable findings were identified.
+```
 
 **3. Act on feedback:**
 - Fix Critical issues immediately
@@ -71,4 +85,6 @@ Dispatch a `general-purpose` subagent, filling the template at [code-reviewer.md
 - Show code/tests that prove it works
 - Request clarification
 
-See template at: [code-reviewer.md](code-reviewer.md)
+## Integration Notes
+
+The `reviewer` subagent is configured in OpenCode's global agents at `~/.config/opencode/agents/reviewer.md` with read-only permissions. It is invoked via the `subagent` tool with the context above.
