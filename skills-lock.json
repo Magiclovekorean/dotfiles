@@ -4,17 +4,52 @@
     "accessibility": {
       "source": "addyosmani/web-quality-skills",
       "sourceType": "autoskills-registry",
-      "computedHash": "2174f783a038a7ca4869c4c18e14726ec13b9c6b705d59253f647d0ca37cb78d"
+      "computedHash": "ebd875571c793cdb7514527199a0d94f6432eabaea931bcc1ac2c9a3e3b6aec4"
     },
     "bash-defensive-patterns": {
       "source": "wshobson/agents",
       "sourceType": "autoskills-registry",
-      "computedHash": "2c6409224fbb56ceff6655b73cb03a736ea6c89e622734752c568efafd59a964"
+      "computedHash": "da2fde6722109d5f254d830150bb72106e4aafe507b035bf7e433556520b5569"
+    },
+    "brainstorming": {
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "computedHash": "919f8dac6fd8993deea0f8946e252052bc35ed704694f37db776923a1015b688"
     },
     "frontend-design": {
       "source": "anthropics/skills",
       "sourceType": "autoskills-registry",
-      "computedHash": "a4e6516a601f72ffd8bcd0d64609e8ba724d2ce92569a059a6890a5caadf072b"
+      "computedHash": "2a1ecd7177bfb02febe3eb0147e00bb419a92d134e07f5c2097ae11e1e5ef8a3"
+    },
+    "receiving-code-review": {
+      "source": "obra/superpowers (modified: delegates to reviewer subagent)",
+      "sourceType": "github",
+      "computedHash": "e0a42f2460924a2a04f2910b3d7081b790d85943c818cbaca8e5359b25ad9b4d"
+    },
+    "requesting-code-review": {
+      "source": "obra/superpowers (modified: delegates to reviewer subagent)",
+      "sourceType": "github",
+      "computedHash": "5673e53fe00b8de4451614770f0e3c1369c22673d5e4688eadaa936a52edf0fb"
+    },
+    "socratic-tutor": {
+      "source": "janestreet/agent_skills",
+      "sourceType": "github",
+      "computedHash": "b02af05fc6ceb8477dfdc6b43747f2532e7771ec9c360595e1a8a67f6fad2e90"
+    },
+    "systematic-debugging": {
+      "source": "ChrisWiles/claude-code-showcase",
+      "sourceType": "github",
+      "computedHash": "4765f164951e0466c837f3e7633eb643d9473c7210271ce61dcf43bb09fc0d21"
+    },
+    "verification-before-completion": {
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "computedHash": "f454b171fd0b8c3da94cc246110e2d1e8fb231ed74a911ebdc6ac44f3c50c14e"
+    },
+    "writing-plans": {
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "computedHash": "1b087ea649e60177cc584a9990f023844c08596cd55a8d99348b0798980a22f0"
     }
   }
 }
