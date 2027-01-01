@@ -4,47 +4,47 @@
     "accessibility": {
       "source": "addyosmani/web-quality-skills",
       "sourceType": "autoskills-registry",
-      "computedHash": "2174f783a038a7ca4869c4c18e14726ec13b9c6b705d59253f647d0ca37cb78d"
+      "computedHash": "70dbd3706828bb1e4c6bc180bca61dcef4c44a5c16e85eb4d2c27955a08596fc"
     },
     "bash-defensive-patterns": {
       "source": "wshobson/agents",
       "sourceType": "autoskills-registry",
-      "computedHash": "2c6409224fbb56ceff6655b73cb03a736ea6c89e622734752c568efafd59a964"
+      "computedHash": "29290b0b0c16543e2c3f68f7632f95304e8b1a9b8bd94fae7140541d4202df4d"
     },
     "brainstorming": {
       "source": "obra/superpowers",
       "sourceType": "github",
-      "computedHash": "76fc1645fc9f1d0945e523808d7cbcc4df5edc03dfa6b634f52bc20d7f7733d3"
+      "computedHash": "69b996440b87c984cf78fa7c9c44da1cd005fb27354100eac08b215b5521a1a0"
     },
     "frontend-design": {
       "source": "anthropics/skills",
       "sourceType": "autoskills-registry",
-      "computedHash": "a4e6516a601f72ffd8bcd0d64609e8ba724d2ce92569a059a6890a5caadf072b"
+      "computedHash": "2c45aa79e2048ede0c771e5d158e9c1ec69daea2c7d988953bf5b843626645a7"
     },
     "socratic-tutor": {
       "source": "janestreet/agent_skills",
       "sourceType": "github",
-      "computedHash": "49a7f3699b58776235efb2d1349dc9f3567f1875837d34ec8e26cc2522f93ccd"
+      "computedHash": "5c9a65d5c1a21373a80abad3b141382025bd9c4c98f64414efc3ba2cd2213901"
     },
     "systematic-debugging": {
       "source": "ChrisWiles/claude-code-showcase",
       "sourceType": "github",
-      "computedHash": "d9e852d2e11842560f702a91903b403ba31cabc2e39face71d42fb65e5dbf3f5"
+      "computedHash": "520a2b3808233d3cf3d338dd31a3e79df4e525b4ba98ecd734c7fe2a7968fb7e"
     },
     "verification-before-completion": {
       "source": "obra/superpowers",
       "sourceType": "github",
-      "computedHash": "07e72bb5e99c67b54745347e05f8c14cac384cf65b53ead4d26f1b25a2c1b461"
+      "computedHash": "8ace027ad63e4bd528c66f1a02076c032a49820a98e423cd9d32238faba606a6"
     },
     "requesting-code-review": {
       "source": "obra/superpowers (modified: delegates to reviewer subagent)",
       "sourceType": "github",
-      "computedHash": "b3d8ea4de9f9e3370f163fc78df5a2ad45f2f4aa1ba8544b341ac37b1624722e"
+      "computedHash": "d08c949c7e70b9c8841da196074aead8c895f6cd13a767e8809c9f2119b3efa6"
     },
     "receiving-code-review": {
       "source": "obra/superpowers",
       "sourceType": "github",
-      "computedHash": "091df1629510af1b92fc4abd6f96732ebedb4cb2c0f3457e8f2740b0504a2438"
+      "computedHash": "e17a19b281e0d51eb93f7bf0e17ddfc5dd412f6a6f8f35d5772f4127c7f0b9bf"
     },
     "writing-plans": {
       "source": "obra/superpowers",
