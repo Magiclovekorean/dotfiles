@@ -6,14 +6,13 @@
   hyprland,
   ...
 }: {
-  # Network: iwd for WiFi (impala TUI), systemd-networkd for wired
   networking.networkmanager.enable = false;
 
   networking.wireless.iwd = {
     enable = true;
     settings = {
       General = {
-        EnableNetworkConfiguration = true; # iwd handles DHCP/DNS for WiFi
+        EnableNetworkConfiguration = true;
       };
     };
   };
@@ -23,7 +22,6 @@
     enable32Bit = true;
   };
 
-  # systemd-networkd for wired/Ethernet
   networking.useNetworkd = true;
   systemd.network.enable = true;
   systemd.network.networks = {
@@ -47,14 +45,12 @@
   };
 
   hardware.bluetooth.enable = true;
-  # Enable UPower daemon for battery monitoring (required for waybar's upower module)
   services.upower.enable = true;
 
   time.timeZone = "Europe/Madrid";
 
   nixpkgs.config.allowUnfree = true;
 
-  # Hyprland binary cache (pre-built binaries, avoids building from source)
   nix.settings.substituters = [
     "https://cache.nixos.org"
     "https://hyprland.cachix.org"
@@ -69,7 +65,6 @@
   # (pkexec not setuid root -> "pkexec must be setuid root", exit 32512)
   security.polkit.enablePkexecWrapper = true;
 
-  # Select internationalisation properties.
   i18n.defaultLocale = "en_US.UTF-8";
   console = {
     keyMap = "es";
@@ -86,7 +81,6 @@
     '';
   };
 
-  # Enables Gnome Keyring to store secrets for applications
   services.gnome.gnome-keyring.enable = true;
   # Unlock gnome-keyring with the login password (ly does not do this by default).
   security.pam.services.ly.enableGnomeKeyring = true;
@@ -130,7 +124,6 @@
     }
   ];
 
-  # Enable CUPS to print documents.
   services.printing.enable = true;
   services.avahi = {
     enable = true;
@@ -138,35 +131,26 @@
     openFirewall = true; # let UDP 5353 mDNS through the firewall
   };
 
-  # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.${username} = {
     isNormalUser = true;
-    extraGroups = ["wheel" "storage" "docker" "libvirtd"];
+    extraGroups = ["wheel" "storage" "docker" "libvirtd" "video" "render"];
     shell = pkgs.zsh;
   };
 
-  # Docker
   virtualisation.docker.enable = true;
 
-  # QEMU/KVM virtualization
-  # libvirtd.enable provides the QEMU/KVM runtime support
 
-  # libvirtd for remote management and VM orchestration
   virtualisation.libvirtd.enable = true;
 
-  # virt-manager for graphical VM management
   programs.virt-manager.enable = true;
 
-  # You can use https://search.nixos.org/ to find more packages (and options).
   environment.systemPackages = with pkgs; [
     vim
     wget
-    pipewire.jack # provides pw-jack wrapper for JACK apps
+    pipewire.jack
     impala
   ];
 
-  # Chromium managed policies. The NixOS module writes them to the managed-policy dirs
-  # (/etc/chromium, /etc/opt/chrome, /etc/brave); verify at chromium://policy.
   programs.chromium = {
     enable = true;
     extraOpts = {
@@ -175,7 +159,6 @@
     };
   };
 
-  # List services that you want to enable:
   hardware.openrazer = {
     enable = true;
     users = [username];
@@ -235,8 +218,6 @@
 
   nix.settings.experimental-features = ["nix-command" "flakes"];
 
-  # Keep the store from filling the disk: deduplicate on write, collect
-  # garbage weekly, and collect during builds when free space drops below min-free.
   nix.settings.auto-optimise-store = true;
   nix.settings.min-free = 10 * 1024 * 1024 * 1024; # 10 GiB
   nix.settings.max-free = 20 * 1024 * 1024 * 1024; # 20 GiB

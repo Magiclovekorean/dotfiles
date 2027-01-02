@@ -2,10 +2,8 @@
 
 set -euo pipefail
 
-# Cd into repo root
 cd $(git rev-parse --show-toplevel)
 
-# Build flake for all hosts
 for host in hosts/*/; do
     host=${host%/}
     host=${host#hosts/}

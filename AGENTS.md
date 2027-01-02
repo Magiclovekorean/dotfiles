@@ -32,7 +32,7 @@ NixOS dotfiles flake (single `x86_64-linux` system per host, home-manager as a N
 - If `~/.hostname` stops matching a `hosts/` dir, `nrs`/`nix-upgrade` break.
 - Hyprland must come from its own flake input, which must **not** `follows` root `nixpkgs` (breaks the `hyprland.cachix.org` cache → compiles from source). Keep that substituter + key in `configuration.nix` (CI also uses the cachix action).
 - `home.nix` pins rev+hash for several `fetchFromGitHub` sources (e.g. ohmyzsh plugin); update the hash when bumping the rev.
-- `sudo` NOPASSWD is only for `~/.local/bin/toggle-airplane` — don't extend without justification.
+- `sudo` NOPASSWD is only for `~/.local/bin/toggle-airplane`. GPU group access (`video`, `render`) is configured via `users.users.${username}.extraGroups` in `configuration.nix`, not sudo rules.
 - Runtime files (`.zshrc`, `.tmux.conf`, waybar on-click) use `$HOME`, not a hardcoded username.
 - `home/config/hypr` uses `hyprland.lua` (not `hyprland.conf`). The nvim namespace `magictt.core` is unrelated to the account name.
 - Branches: work on `main`; `origin/arch` is legacy Arch + `stow` dotfiles, reference only.

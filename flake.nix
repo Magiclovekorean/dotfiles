@@ -1,7 +1,6 @@
 {
   description = "My NixOS flake";
 
-  # Binary cache for t3code (from rodeyseijkens/t3code-nix flake)
   nixConfig = {
     extra-substituters = ["https://nix-t3code.cachix.org"];
     extra-trusted-public-keys = ["nix-t3code.cachix.org-1:3mn7I8R+lGi6NZfsVJl17eCOBOm0ukA79cGtuzUDqo8="];
@@ -67,7 +66,6 @@
   }: let
     lib = nixpkgs.lib;
 
-    # Override workmux to disable tests (upstream flaky test fails on current nixpkgs)
     workmuxNoTests =
       workmux
       // {

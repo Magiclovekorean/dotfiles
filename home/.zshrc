@@ -1,15 +1,6 @@
-# My customized version of the original configuration.
-
-# Modified by Magiclovekorean, 2026.
 # Originally based on <https://github.com/gh0stzk/dotfiles>,
 # originally licensed under the GNU GPL v3.0.
 # This modified version is also licensed under the GNU GPL v3.0.
-
-#  ╔═╗╔═╗╦ ╦╦═╗╔═╗  ╔═╗╔═╗╔╗╔╔═╗╦╔═╗	- z0mbi3
-#  ╔═╝╚═╗╠═╣╠╦╝║    ║  ║ ║║║║╠╣ ║║ ╦	- https://github.com/gh0stzk/dotfiles
-#  ╚═╝╚═╝╩ ╩╩╚═╚═╝  ╚═╝╚═╝╝╚╝╚  ╩╚═╝	- My zsh conf
-
-# If not running interactively, don't do anything
 [[ $- != *i* ]] && return
 
 export SUDO_PROMPT="Deploying root access for %u. Password pls: "
@@ -25,9 +16,6 @@ if [ -d "$HOME/.cargo/bin" ]; then
     PATH="$HOME/.cargo/bin:$PATH"
 fi
 
-#  ┬  ┌─┐┌─┐┌┬┐  ┌─┐┌┐┌┌─┐┬┌┐┌┌─┐
-#  │  │ │├─┤ ││  ├┤ ││││ ┬││││├┤
-#  ┴─┘└─┘┴ ┴─┴┘  └─┘┘└┘└─┘┴┘└┘└─┘
 autoload -Uz compinit
 
 autoload -Uz add-zsh-hook
@@ -60,16 +48,12 @@ function dir_icon {
   fi
 }
 
-# Start zoxide
 eval "$(zoxide init zsh)"
 
 setopt PROMPT_SUBST
 
 PS1='%B%F{blue}%f%b  %B%F{magenta}%n%f%b $(dir_icon)  %B%F{red}%~%f%b${vcs_info_msg_0_} %(?.%B%F{green}.%F{red})%f%b '
 
-#  ┌─┐┬  ┬ ┬┌─┐┬┌┐┌┌─┐
-#  ├─┘│  │ ││ ┬││││└─┐
-#  ┴  ┴─┘└─┘└─┘┴┘└┘└─┘
 bindkey '^[[A' history-substring-search-up
 bindkey '^[[B' history-substring-search-down
 bindkey '^[[3~' delete-char
@@ -77,9 +61,6 @@ bindkey "^[[H" beginning-of-line
 bindkey "^[[F" end-of-line
 
 
-#  ┌─┐┬  ┬┌─┐┌─┐
-#  ├─┤│  │├─┤└─┐
-#  ┴ ┴┴─┘┴┴ ┴└─┘
 
 alias cat='bat --theme=base16'
 alias cd='z'

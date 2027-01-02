@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# nrs - NixOS rebuild switch
-# Usage: nrs [flake-directory]
-# Default flake directory: $HOME/Desktop/repos/dotfiles
-# Reads hostname from ~/.hostname
 
 set -euo pipefail
 
