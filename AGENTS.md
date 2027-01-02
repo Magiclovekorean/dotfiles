@@ -65,4 +65,4 @@ Comments should primarily explain:
 - workarounds and compatibility requirements;
 - behaviour that would otherwise be difficult to understand.
 
-Before completing any work, re-read every comment you introduced and remove those that add no information. Preserve existing comments that record real technical reasoning or constraints; never delete them when editing nearby code.
+When in doubt, omit the comment rather than adding one speculatively. Before completing any work, re-read every comment you introduced and remove those that add no information. Preserve existing comments that record real technical reasoning or constraints; never delete them when editing nearby code.
