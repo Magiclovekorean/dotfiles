@@ -62,6 +62,8 @@ if (( ! reuse )); then
     sed -i "s/<GITEMAIL>/$git_email/g" "hosts/$user_hostname/git-email"
 fi
 
+# Git add the new host so the flake includes it. Running as root against a
+# repo owned by another user would trip git's "dubious ownership" check.
 git config --global --add safe.directory "$PWD"
 if (( reuse )); then
     for f in "hosts/$user_hostname/username" "hosts/$user_hostname/git-name" "hosts/$user_hostname/git-email" "hosts/$user_hostname/configuration.nix"; do

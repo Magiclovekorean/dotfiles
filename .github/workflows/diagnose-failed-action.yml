@@ -87,6 +87,7 @@ jobs:
           PROMPT="${PROMPT//@@RUN_ID@@/"${RUN_ID}"}"
           PROMPT="${PROMPT//@@ISSUE_NUMBER@@/"${ISSUE_NUMBER}"}"
 
+          # The comment (not the issue body) is what triggers opencode.yml
           GH_TOKEN="${AUTHOR_TOKEN}" gh issue comment "${ISSUE_NUMBER}" \
             --repo "${GH_REPOSITORY}" \
             --body "${PROMPT}"
