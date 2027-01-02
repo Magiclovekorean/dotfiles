@@ -33,6 +33,7 @@ NixOS dotfiles flake (single `x86_64-linux` system per host, home-manager as a N
 - Hyprland must come from its own flake input, which must **not** `follows` root `nixpkgs` (breaks the `hyprland.cachix.org` cache → compiles from source). Keep that substituter + key in `configuration.nix` (CI also uses the cachix action).
 - `home.nix` pins rev+hash for several `fetchFromGitHub` sources (e.g. ohmyzsh plugin); update the hash when bumping the rev.
 - `sudo` NOPASSWD is only for `~/.local/bin/toggle-airplane` — don't extend without justification.
+- GPU group access (`video`, `render`) is configured via `users.users.${username}.extraGroups` in `configuration.nix`, not sudo rules.
 - Runtime files (`.zshrc`, `.tmux.conf`, waybar on-click) use `$HOME`, not a hardcoded username.
 - `home/config/hypr` uses `hyprland.lua` (not `hyprland.conf`). The nvim namespace `magictt.core` is unrelated to the account name.
 - Branches: work on `main`; `origin/arch` is legacy Arch + `stow` dotfiles, reference only.
@@ -45,3 +46,26 @@ NixOS dotfiles flake (single `x86_64-linux` system per host, home-manager as a N
 - System packages/services: `configuration.nix`; user packages/dotfiles: `home.nix`.
 - Host hardware/boot: `hosts/<host>/`.
 - Waybar: `home/config/waybar/config.jsonc`; Hyprland: `home/config/hypr/hyprland.lua`.
+
+## Comment policy
+
+**Zero comments by default**, in every language and file type (Nix, Python, Bash, Lua, JSON, YAML, workflow files, …) and for every agent. A comment is acceptable only when it explains non-obvious reasoning the code cannot carry itself.
+
+Never add comments that:
+
+- restate a variable, function, or attribute name;
+- describe a dependency, input, or option already identifiable from its name or URL;
+- explain a straightforward configuration option;
+- decorate code with section headers or banner separators;
+- narrate the implementation step by step.
+
+Comments should primarily explain:
+
+- why an implementation or configuration decision exists;
+- non-obvious constraints or assumptions;
+- workarounds and compatibility requirements;
+- behaviour that would otherwise be difficult to understand.
+
+When in doubt, omit the comment rather than adding one speculatively.
+
+Before completing any work, re-read every comment you introduced and remove those that add no information. Preserve existing comments that record real technical reasoning or constraints; never delete them when editing nearby code.

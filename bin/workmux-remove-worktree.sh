@@ -27,7 +27,6 @@ if [[ $fzf_exit -eq 130 ]] || [[ $fzf_exit -eq 1 ]]; then
     # 130 = Esc/Ctrl-C (cancel), 1 = no match
     exit 0
 elif [[ $fzf_exit -ne 0 ]]; then
-    # Other fzf errors
     echo "fzf error (exit code: $fzf_exit)" >&2
     exit 1
 fi

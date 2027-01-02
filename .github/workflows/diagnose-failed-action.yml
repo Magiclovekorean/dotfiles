@@ -41,7 +41,6 @@ jobs:
             exit 0
           fi
 
-          # Create issue with failure details
           ISSUE_BODY=$(cat <<EOF
           Workflow **${WORKFLOW_NAME}** failed.
 

@@ -32,8 +32,6 @@
         pgfplots
       ]
   );
-  # Firefox-family add-ons, shared by Zen and LibreWolf.
-  # Add-on IDs checked against addons.mozilla.org/api/v5.
   firefoxExtensionSettings = {
     "uBlock0@raymondhill.net" = {
       installation_mode = "force_installed";
@@ -62,7 +60,6 @@
     };
   };
 
-  # Chromium extensions from the Chrome Web Store.
   chromiumExtensions = [
     {id = "cjpalhdlnbpafiamejdnhcphjbkeiagm";} # uBlock Origin
     {id = "ghmbeldphafepmbegfdlkpapadhbakde";} # Proton Pass
@@ -75,8 +72,6 @@
   create_symlink = path: config.lib.file.mkOutOfStoreSymlink path;
   bin_dir = ".local/bin";
   dotfiles_root = "${config.home.homeDirectory}/Desktop/repos/dotfiles";
-
-  # DeepLearning.AI MCP Server (dlai-mcp) — built from source
   dlai_mcp = pkgs.python3Packages.buildPythonPackage {
     pname = "dlai-mcp";
     version = "0.1.0";
@@ -329,7 +324,6 @@ in {
       target = "${bin_dir}/${name}";
       executable = true;
     }) (builtins.readDir ./bin);
-
   # Spotify via spicetify-nix (patched build). Hides the Home page's shelves
   # while keeping its header/filter chips. Selectors are unverified against the
   # live client; check with `spicetify enable-devtools` after a rebuild.
@@ -358,7 +352,6 @@ in {
       ExtensionSettings =
         firefoxExtensionSettings
         // {
-          # Tokyo Night Dark Theme (AMO guid from the add-on API).
           "{cebd391d-f568-473f-bb6e-698d08ec81ec}" = {
             installation_mode = "force_installed";
             install_url = "https://addons.mozilla.org/firefox/downloads/latest/tokyo-night-dark-theme/latest.xpi";
@@ -368,14 +361,12 @@ in {
       # Dedicated policy: browser.toolbars.bookmarks.visibility is not on the Preferences allowlist.
       DisplayBookmarksToolbar = "never";
       Preferences = {
-        # Turn off saved-password suggestions and autofill prompts.
         "signon.rememberSignons" = false;
         "signon.autofillForms" = false;
         "signon.generation.enabled" = false;
       };
     };
     settings = {
-      # Make the Tokyo Night theme the active theme.
       "extensions.activeThemeID" = "{cebd391d-f568-473f-bb6e-698d08ec81ec}";
       # Vertical tabs. Set here, not via policy: the Preferences policy only allows the
       # sidebar. prefix from Firefox 151.
@@ -383,8 +374,6 @@ in {
     };
   };
 
-  # Chromium policies live in the NixOS module (programs.chromium.extraOpts in
-  # configuration.nix); home-manager's module only handles extensions.
   programs.chromium = {
     enable = true;
     extensions = chromiumExtensions;
@@ -415,27 +404,24 @@ in {
         foreground = "c0caf5";
         background = "1a1b26";
 
-        ## Normal/regular colors (color palette 0-7)
-        regular0 = "15161E"; # black;
-        regular1 = "f7768e"; # red;
-        regular2 = "9ece6a"; # green;
-        regular3 = "e0af68"; # yellow;
-        regular4 = "7aa2f7"; # blue;
-        regular5 = "bb9af7"; # magenta;
-        regular6 = "7dcfff"; # cyan;
-        regular7 = "a9b1d6"; # white;
+        regular0 = "15161E";
+        regular1 = "f7768e";
+        regular2 = "9ece6a";
+        regular3 = "e0af68";
+        regular4 = "7aa2f7";
+        regular5 = "bb9af7";
+        regular6 = "7dcfff";
+        regular7 = "a9b1d6";
 
-        ## Bright colors (color palette 8-15)
-        bright0 = "414868"; # bright black
-        bright1 = "f7768e"; # bright red
-        bright2 = "9ece6a"; # bright green
-        bright3 = "e0af68"; # bright yellow
-        bright4 = "7aa2f7"; # bright blue
-        bright5 = "bb9af7"; # bright magenta
-        bright6 = "7dcfff"; # bright cyan
-        bright7 = "c0caf5"; # bright white
+        bright0 = "414868";
+        bright1 = "f7768e";
+        bright2 = "9ece6a";
+        bright3 = "e0af68";
+        bright4 = "7aa2f7";
+        bright5 = "bb9af7";
+        bright6 = "7dcfff";
+        bright7 = "c0caf5";
 
-        ## dimmed colors (see foot.ini(5) man page)
         dim0 = "ff9e64";
         dim1 = "db4b4b";
       };
@@ -592,7 +578,6 @@ in {
     };
   };
 
-  # Hex voice dictation — autostart with graphical session via systemd user service
   programs.hex = {
     enable = true;
     autostart = true;
@@ -630,18 +615,16 @@ in {
 
     t3code-nix.packages.${pkgs.stdenv.hostPlatform.system}.t3code
 
-    # Nvim LSP's
-    typescript-language-server # Typescript LSP
-    vscode-langservers-extracted # HTML/CSS/JSON/ESlint LSP
-    tailwindcss-language-server # Tailwindcss LSP
-    lua-language-server # Lua LSP
-    emmet-language-server # Emmet LSP
-    pyright # Python LSP
-    texlab # Latex LSP
-    ltex-ls-plus # Languagetool LSP
+    typescript-language-server
+    vscode-langservers-extracted
+    tailwindcss-language-server
+    lua-language-server
+    emmet-language-server
+    pyright
+    texlab
+    ltex-ls-plus
     nixd
 
-    # Nvim formatters
     prettier
     stylua
     ruff
@@ -651,7 +634,7 @@ in {
     bootdev-cli
 
     unzip
-    psmisc # Provides killall
+    psmisc
     yazi
     fzf
     lazygit
@@ -672,7 +655,6 @@ in {
 
     (zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
       extraPolicies = {
-        # Ask where to save each downloaded file.
         PromptForDownloadLocation = true;
         ExtensionSettings = firefoxExtensionSettings;
         PasswordManagerEnabled = false;

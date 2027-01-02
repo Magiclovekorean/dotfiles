@@ -3,7 +3,6 @@ set -euo pipefail
 
 reuse=0
 
-# Ask for hostname (re-prompt if it contains the 'changeme' placeholder, which setup rewrites)
 while true; do
     read -rp "Enter hostname: " user_hostname
     [[ "$user_hostname" == *changeme* ]] || break
@@ -30,7 +29,6 @@ if [[ -d "hosts/$user_hostname" ]]; then
 fi
 
 if (( reuse )); then
-    # Keep the committed host files as they are; only read the identity from them
     username=$(tr -d '[:space:]' < "hosts/$user_hostname/username")
     [[ -n "$username" && "$username" != "<USERNAME>" && "$username" != "changeme" ]] || { echo "hosts/$user_hostname/username is not set" >&2; exit 1; }
     git_name=$(< "hosts/$user_hostname/git-name")
@@ -39,38 +37,30 @@ if (( reuse )); then
     git_email=$(tr -d '[:space:]' < "hosts/$user_hostname/git-email")
     [[ -n "$git_email" && "$git_email" != "<GITEMAIL>" ]] || { echo "hosts/$user_hostname/git-email is not set" >&2; exit 1; }
 else
-    # Add device to hosts/
     cp -r hosts/example "hosts/$user_hostname"
     sed -i "s/changeme-host/$user_hostname/g" hosts/$user_hostname/*.nix
 fi
 
-# Generate hardware-configuration.nix and move it to dotfiles dir
 nixos-generate-config --root /mnt
 cp /mnt/etc/nixos/hardware-configuration.nix "hosts/$user_hostname/hardware-configuration.nix"
 
 if (( ! reuse )); then
-    # Ask for username
     read -rp "Enter username: " username
     [[ -n "$username" ]] || { echo "username cannot be empty" >&2; exit 1; }
 
-    # Ask for git identity
     read -rp "Enter git name: " git_name
     [[ -n "$git_name" ]] || { echo "git name cannot be empty" >&2; exit 1; }
     read -rp "Enter git email: " git_email
     [[ -n "$git_email" ]] || { echo "git email cannot be empty" >&2; exit 1; }
 fi
 
-# Write hostname/username into the target's home dir
 mkdir -p "/mnt/home/$username"
 echo "$user_hostname" > "/mnt/home/$username/.hostname"
 echo "$username" > "/mnt/home/$username/.username"
 
 if (( ! reuse )); then
-    # Substitute the username into the copied host; the flake reads
-    # hosts/<host>/username at evaluation time
     sed -i "s/changeme/$username/g" "hosts/$user_hostname/username" hosts/$user_hostname/*.nix
 
-    # Substitute the git identity; same pattern, separate files
     sed -i "s/<GITNAME>/$git_name/g" "hosts/$user_hostname/git-name"
     sed -i "s/<GITEMAIL>/$git_email/g" "hosts/$user_hostname/git-email"
 fi
@@ -79,29 +69,23 @@ fi
 # repo owned by another user would trip git's "dubious ownership" check.
 git config --global --add safe.directory "$PWD"
 if (( reuse )); then
-    # Verify required host files are tracked (they should have been committed)
     for f in "hosts/$user_hostname/username" "hosts/$user_hostname/git-name" "hosts/$user_hostname/git-email" "hosts/$user_hostname/configuration.nix"; do
         git ls-files --error-unmatch "$f" >/dev/null 2>&1 || { echo "required file $f is not tracked by git" >&2; exit 1; }
     done
-    # Stage only the regenerated hardware-configuration.nix
     git add "hosts/$user_hostname/hardware-configuration.nix"
 else
     git add .
 fi
 
-# Enable zram for compiling things like waybar
 modprobe zram
 zram_path=$(zramctl --find --size 4G)
 mkswap "$zram_path"
 swapon -p 100 "$zram_path"
 
-# Install NixOS with flake and create password for the user,
-# nixos-install will ask for the root password
 nixos-install --flake ".#$user_hostname"
 echo "Setting password for $username user"
 nixos-enter --root /mnt -c "passwd $username"
 
-# Give necessary permissions to the user
 nixos-enter --root /mnt -c "cd /home/$username/Desktop/repos/dotfiles && chown -R $username:users . && chown -R $username:users .. && chown -R $username:users ../.."
 
 
