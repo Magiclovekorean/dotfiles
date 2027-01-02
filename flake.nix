@@ -50,7 +50,6 @@
       url = "github:rodeyseijkens/t3code-nix";
     };
 
-    # Orca ADE - AI Orchestrator for running coding agents in parallel worktrees
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
     };
