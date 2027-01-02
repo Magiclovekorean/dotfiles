@@ -11,6 +11,7 @@
   workmux,
   hex,
   t3code-nix,
+  llm-agents,
   ...
 }: let
   tex = pkgs.texliveMedium.withPackages (
@@ -766,5 +767,7 @@ in {
     audacity
     ffmpeg-full
     proton-authenticator
+
+    llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.orca
   ];
 }
