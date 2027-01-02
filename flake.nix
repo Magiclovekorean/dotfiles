@@ -50,6 +50,10 @@
       url = "github:rodeyseijkens/t3code-nix";
     };
 
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
+    };
+
   };
 
   outputs = {
@@ -63,6 +67,7 @@
     workmux,
     hex,
     t3code-nix,
+    llm-agents,
     ...
   }: let
     lib = nixpkgs.lib;
@@ -92,7 +97,7 @@
         system = "x86_64-linux";
 
         specialArgs = {
-          inherit zen-browser hyprland tmux-project-switcher workmuxNoTests hex t3code-nix;
+          inherit zen-browser hyprland tmux-project-switcher workmuxNoTests hex t3code-nix llm-agents;
           workmux = workmuxNoTests;
           inherit username gitName gitEmail;
         };
@@ -114,7 +119,7 @@
               ];
 
               extraSpecialArgs = {
-                inherit zen-browser tmux-project-switcher spicetify-nix workmuxNoTests hex t3code-nix;
+                inherit zen-browser tmux-project-switcher spicetify-nix workmuxNoTests hex t3code-nix llm-agents;
                 workmux = workmuxNoTests;
                 inherit username gitName gitEmail;
               };
