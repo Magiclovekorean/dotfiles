@@ -45,6 +45,7 @@
   };
 
   hardware.bluetooth.enable = true;
+  # Enable UPower daemon for battery monitoring (required for waybar's upower module)
   services.upower.enable = true;
 
   time.timeZone = "Europe/Madrid";

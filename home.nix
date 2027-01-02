@@ -323,6 +323,9 @@ in {
       target = "${bin_dir}/${name}";
       executable = true;
     }) (builtins.readDir ./bin);
+  # Spotify via spicetify-nix (patched build). Hides the Home page's shelves
+  # while keeping its header/filter chips. Selectors are unverified against the
+  # live client; check with `spicetify enable-devtools` after a rebuild.
   programs.spicetify = {
     enable = true;
     theme =
@@ -364,6 +367,8 @@ in {
     };
     settings = {
       "extensions.activeThemeID" = "{cebd391d-f568-473f-bb6e-698d08ec81ec}";
+      # Vertical tabs. Set here, not via policy: the Preferences policy only allows the
+      # sidebar. prefix from Firefox 151.
       "sidebar.verticalTabs" = true;
     };
   };
@@ -552,11 +557,15 @@ in {
     };
   };
 
+  # opencode-voice-dictation plugin (voice dictation and read-aloud)
   programs.opencode = {
     enable = true;
     mutableSettings = false;
+    # Merge shared programs.mcp servers into settings.mcp (settings win).
     enableMcpIntegration = true;
     settings = {
+      # Don't set plugin = [] — let opencode load commands from ~/.config/opencode/commands/
+      # and plugins from ~/.config/opencode/plugins/
     };
   };
 
@@ -573,6 +582,7 @@ in {
       source = create_symlink "${dotfiles}/${name}";
       recursive = true;
     }) (removeAttrs (builtins.readDir ./home/config) ["opencode"])
+    # Home Manager generates opencode.json; keep the other OpenCode links live.
     // lib.mapAttrs' (name: type:
       lib.nameValuePair "opencode/${name}" {
         source = create_symlink "${dotfiles}/opencode/${name}";

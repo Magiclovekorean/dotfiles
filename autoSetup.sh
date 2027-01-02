@@ -9,6 +9,9 @@ while true; do
     echo "hostname cannot contain 'changeme', enter another" >&2
 done
 [[ -n "$user_hostname" ]] || { echo "hostname cannot be empty" >&2; exit 1; }
+# Hostname is used as a path under hosts/. Allow RFC 1123 labels plus underscore
+# (accepted by NixOS for compatibility). Must not start or end with hyphen.
+# Max 63 chars (single label). 'example' is reserved as the template.
 [[ "$user_hostname" =~ ^[A-Za-z0-9]([A-Za-z0-9_-]{0,61}[A-Za-z0-9])?$ ]] || { echo "invalid hostname: $user_hostname" >&2; exit 1; }
 [[ "$user_hostname" != "example" ]] || { echo "'example' is the template, pick another hostname" >&2; exit 1; }
 

@@ -66,6 +66,7 @@
   }: let
     lib = nixpkgs.lib;
 
+    # Override workmux to disable tests (upstream flaky test fails on current nixpkgs)
     workmuxNoTests =
       workmux
       // {
