@@ -569,6 +569,14 @@ in {
         command = "${dlai_mcp}/bin/dlai-mcp";
         args = ["serve"];
       };
+      "vercel" = {
+        command = "npx";
+        args = [
+          "-y"
+          "mcp-remote"
+          "https://mcp.vercel.com"
+        ];
+      };
     };
   };
 
