@@ -45,3 +45,24 @@ NixOS dotfiles flake (single `x86_64-linux` system per host, home-manager as a N
 - System packages/services: `configuration.nix`; user packages/dotfiles: `home.nix`.
 - Host hardware/boot: `hosts/<host>/`.
 - Waybar: `home/config/waybar/config.jsonc`; Hyprland: `home/config/hypr/hyprland.lua`.
+
+## Comment policy
+
+**Zero comments by default**, in every language and file type (Nix, Python, Bash, Lua, JSON, YAML, workflow files, …) and for every agent. A comment is acceptable only when it explains non-obvious reasoning the code cannot carry itself.
+
+Never add comments that:
+
+- restate a variable, function, or attribute name;
+- describe a dependency, input, or option already identifiable from its name or URL;
+- explain a straightforward configuration option;
+- decorate code with section headers or banner separators;
+- narrate the implementation step by step.
+
+Comments should primarily explain:
+
+- why an implementation or configuration decision exists;
+- non-obvious constraints or assumptions;
+- workarounds and compatibility requirements;
+- behaviour that would otherwise be difficult to understand.
+
+Before completing any work, re-read every comment you introduced and remove those that add no information. Preserve existing comments that record real technical reasoning or constraints; never delete them when editing nearby code.
