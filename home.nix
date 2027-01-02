@@ -786,7 +786,6 @@ in {
     ffmpeg-full
     proton-authenticator
 
-    # Orca ADE - AI Orchestrator for running coding agents in parallel worktrees
     llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.orca
   ];
 }
